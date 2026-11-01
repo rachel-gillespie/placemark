@@ -1,0 +1,30 @@
+<table class="table is-fullwidth">
+  <thead>
+    <tr>
+      <th>Name</th>
+      <th>Colour</th>
+      <th>Family</th>
+      <th></th>
+    </tr>
+  </thead>
+  <tbody>
+    {{#each location.birds}}
+      <tr>
+        <td>
+          {{name}}
+        </td>
+        <td>
+          {{colour}}
+        </td>
+        <td>
+          {{family}}
+        </td>
+        <td>
+          <a href="/location/{{../location._id}}/deletebird/{{_id}}" class="ui icon button">
+            <i class="fas fa-trash"></i>
+          </a>
+        </td>
+      </tr>
+    {{/each}}
+  </tbody>
+</table>
