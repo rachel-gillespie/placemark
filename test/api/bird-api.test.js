@@ -1,7 +1,8 @@
 import { assert } from "chai";
 import { assertSubset } from "../test-utils.js";
 import { placemarkService } from "./placemark-service.js";
-import { maggie, saltee, testLocations, testBirds, curlew } from "../fixtures.js";
+import { maggie, saltee, testBirds, curlew } from "../fixtures.js";
+import { db } from "../../src/models/db.js";
 
 suite("Bird API tests", () => {
   let user = null;
@@ -9,7 +10,7 @@ suite("Bird API tests", () => {
 
   setup(async () => {
     db.init("json");
-    await placemarkService.deleteAllPlaylists();
+    await placemarkService.deleteAllLocations();
     await placemarkService.deleteAllUsers();
     await placemarkService.deleteAllBirds();
     user = await placemarkService.createUser(maggie);

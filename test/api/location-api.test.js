@@ -3,6 +3,7 @@ import { assert } from "chai";
 import { placemarkService } from "./placemark-service.js";
 import { assertSubset } from "../test-utils.js";
 import { maggie, saltee, testLocations } from "../fixtures.js";
+import { db } from "../../src/models/db.js";
 
 EventEmitter.setMaxListeners(25);
 
