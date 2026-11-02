@@ -1,7 +1,7 @@
 import { assert } from "chai";
-import { db } from "../src/models/db.js";
-import { testLocations, testBirds, curlew, saltee, wexford, testUsers } from "./fixtures.js";
-import { assertSubset } from "./test-utils.js";
+import { db } from "../../src/models/db.js";
+import { testLocations, testBirds, curlew, saltee, wexford, testUsers } from "../fixtures.js";
+import { assertSubset } from "../test-utils.js";
 
 suite("Bird Model tests", () => {
 

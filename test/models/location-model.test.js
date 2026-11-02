@@ -1,8 +1,8 @@
 import { assert } from "chai";
 import { EventEmitter } from "events";
-import { assertSubset } from "./test-utils.js";
-import { db } from "../src/models/db.js";
-import { saltee, testLocations } from "./fixtures.js";
+import { assertSubset } from "../test-utils.js";
+import { db } from "../../src/models/db.js";
+import { saltee, testLocations } from "../fixtures.js";
 
 EventEmitter.setMaxListeners(25);
 
