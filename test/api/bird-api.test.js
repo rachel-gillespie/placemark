@@ -15,17 +15,17 @@ suite("Bird API tests", () => {
     await placemarkService.deleteAllBirds();
     user = await placemarkService.createUser(maggie);
     saltee.userid = user._id;
-    wexford = await placemarkService.createPlaylist(saltee);
+    wexford = await placemarkService.createLocation(saltee);
   });
 
   teardown(async () => {});
 
-  test("create bird", async () => {
+  test("Create bird", async () => {
     const returnedBird = await placemarkService.createBird(wexford._id, curlew);
     assertSubset(curlew, returnedBird);
   });
 
-  test("create Multiple birds", async () => {
+  test("Create multiple birds", async () => {
     for (let i = 0; i < testBirds.length; i += 1) {
       // eslint-disable-next-line no-await-in-loop
       await placemarkService.createBird(wexford._id, testBirds[i]);
@@ -39,7 +39,7 @@ suite("Bird API tests", () => {
     }
   });
 
-  test("Delete BirdApi", async () => {
+  test("Delete bird", async () => {
     for (let i = 0; i < testBirds.length; i += 1) {
       // eslint-disable-next-line no-await-in-loop
       await placemarkService.createBird(wexford._id, testBirds[i]);
@@ -54,15 +54,15 @@ suite("Bird API tests", () => {
     assert.equal(returnedBirds.length, 0);
   });
 
-  test("denormalised playlist", async () => {
+  test("Denormalised location", async () => {
     for (let i = 0; i < testBirds.length; i += 1) {
       // eslint-disable-next-line no-await-in-loop
       await placemarkService.createBird(wexford._id, testBirds[i]);
     }
-    const returnedPlaylist = await placemarkService.getPlaylist(wexford._id);
-    assert.equal(returnedPlaylist.birds.length, testBirds.length);
+    const returnedLocation = await placemarkService.getLocation(wexford._id);
+    assert.equal(returnedLocation.birds.length, testBirds.length);
     for (let i = 0; i < testBirds.length; i += 1) {
-      assertSubset(testBirds[i], returnedPlaylist.birds[i]);
+      assertSubset(testBirds[i], returnedLocation.birds[i]);
     }
   });
 });
