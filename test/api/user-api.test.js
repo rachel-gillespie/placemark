@@ -1,10 +1,15 @@
 import { assert } from "chai";
 import { placemarkService } from "./placemark-service.js";
 import { assertSubset } from "../test-utils.js";
-import { maggie } from "../fixtures.js";
+import { maggie, testUsers } from "../fixtures.js";
 
 suite("User API tests", () => {
   setup(async () => {
+    await placemarkService.deleteAllUsers();
+    for (let i = 0; i < testUsers.length; i += 1) {
+      // eslint-disable-next-line no-await-in-loop
+      testUsers[i] = await placemarkService.createUser(testUsers[i]);
+    }
   });
   teardown(async () => {
   });
@@ -13,5 +18,18 @@ suite("User API tests", () => {
     const newUser = await placemarkService.createUser(maggie);
     assertSubset(maggie, newUser);
     assert.isDefined(newUser._id);
+  });
+
+  test("delete all users", async () => {
+    let returnedUsers = await placemarkService.getAllUsers();
+    assert.equal(returnedUsers.length, 3);
+    await placemarkService.deleteAllUsers();
+    returnedUsers = await placemarkService.getAllUsers();
+    assert.equal(returnedUsers.length, 0);
+  });
+
+  test("get a user - success", async () => {
+    const returnedUser = await placemarkService.getUser(testUsers[0]._id);
+    assert.deepEqual(testUsers[0], returnedUser);
   });
 });
