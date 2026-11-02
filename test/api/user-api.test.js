@@ -5,6 +5,7 @@ import { maggie, testUsers } from "../fixtures.js";
 
 suite("User API tests", () => {
   setup(async () => {
+    db.init("json");
     await placemarkService.deleteAllUsers();
     for (let i = 0; i < testUsers.length; i += 1) {
       // eslint-disable-next-line no-await-in-loop

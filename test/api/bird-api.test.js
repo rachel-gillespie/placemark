@@ -8,6 +8,7 @@ suite("Bird API tests", () => {
   let wexford = null;
 
   setup(async () => {
+    db.init("json");
     await placemarkService.deleteAllPlaylists();
     await placemarkService.deleteAllUsers();
     await placemarkService.deleteAllBirds();
