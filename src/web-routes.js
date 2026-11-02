@@ -21,4 +21,6 @@ export const webRoutes = [
 
     { method: "POST", path: "/dashboard/addlocation", config: dashboardController.addLocation },
     { method: "POST", path: "/location/{id}/addbird", config: locationController.addBird },
+
+    { method: "GET", path: "/{param*}", handler: {directory: { path: "./public" } }, options: { auth: false } }
 ];
