@@ -11,7 +11,6 @@ suite("Location API tests", () => {
   let user = null;
 
   setup(async () => {
-    db.init("json");
     await placemarkService.deleteAllLocations();
     await placemarkService.deleteAllUsers();
     user = await placemarkService.createUser(maggie);
