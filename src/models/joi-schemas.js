@@ -37,9 +37,20 @@ export const BirdSpecPlus = BirdSpec.keys({
 
 export const BirdArraySpec = Joi.array().items(BirdSpecPlus).label("BirdArray");
 
-export const LocationSpec = {
-  name: Joi.string().required(),
-  desc: Joi.string().optional(),
-  lat: Joi.number().allow("").required(),
-  lng: Joi.number().allow("").required(),
-};
+export const LocationSpec = Joi.object()
+  .keys({
+    name: Joi.string().required().example("Tramore Back Strand"),
+    desc: Joi.string().optional().example("Tidal flats good for waders at low tide."),
+    lat: Joi.number().allow("").required().example(53.57),
+    lng: Joi.number().allow("").required().example(-7.98),
+    userid: IdSpec,
+    birds: BirdArraySpec,
+  })
+  .label("Location");
+
+  export const LocationSpecPlus = LocationSpec.keys({
+    _id: IdSpec,
+    __v: Joi.number(),
+  }).label("LocationPlus");
+  
+  export const LocationArraySpec = Joi.array().items(LocationSpecPlus).label("LocationArray");
