@@ -5,7 +5,9 @@ import { validationError } from "./logger.js";
 
 export const birdApi = {
   find: {
-    auth: false,
+    auth: {
+      strategy: "jwt",
+    },
     handler: async function (request, h) {
       try {
         const birds = await db.birdStore.getAllBirds();
@@ -21,7 +23,9 @@ export const birdApi = {
   },
 
   findOne: {
-    auth: false,
+    auth: {
+      strategy: "jwt",
+    },
     async handler(request) {
       try {
         const bird = await db.birdStore.getBirdById(request.params.id);
@@ -41,7 +45,9 @@ export const birdApi = {
   },
 
   create: {
-    auth: false,
+    auth: {
+      strategy: "jwt",
+    },
     handler: async function (request, h) {
       try {
         const bird = await db.birdStore.addBird(request.params.id, request.payload);
@@ -61,7 +67,9 @@ export const birdApi = {
   },
 
   deleteAll: {
-    auth: false,
+    auth: {
+      strategy: "jwt",
+    },
     handler: async function (request, h) {
       try {
         await db.birdStore.deleteAllBirds();
@@ -75,7 +83,9 @@ export const birdApi = {
   },
 
   deleteOne: {
-    auth: false,
+    auth: {
+      strategy: "jwt",
+    },
     handler: async function (request, h) {
       try {
         const bird = await db.birdStore.getBirdById(request.params.id);

@@ -9,10 +9,14 @@ suite("Bird API tests", () => {
   let wexford = null;
 
   setup(async () => {
-    await placemarkService.deleteAllLocations();
-    await placemarkService.deleteAllUsers();
-    await placemarkService.deleteAllBirds();
+    placemarkService.clearAuth();
     user = await placemarkService.createUser(maggie);
+    await placemarkService.authenticate(maggie);
+    await placemarkService.deleteAllLocations();
+    await placemarkService.deleteAllBirds();
+    await placemarkService.deleteAllUsers();
+    user = await placemarkService.createUser(maggie);
+    await placemarkService.authenticate(maggie);
     saltee.userid = user._id;
     wexford = await placemarkService.createLocation(saltee);
   });
