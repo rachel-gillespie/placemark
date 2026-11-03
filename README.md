@@ -8,12 +8,14 @@ A directory of birdwatching locations in Ireland, where each placemark is a site
 - Beginners who don’t know where to start locally
 - Visitors and holidaymakers looking for somewhere easy and rewarding
 - Local clubs or groups who want a shared list of sites
-- Local clubs or groups who want a shared list of sites
 
 ## Features
 - User accounts with sign up and log in
 - Add, view and list birdwatching locations
 - Add and list birds (name, colour, family)
+- REST API for users, placemarks and birds, with Mocha API tests
+- Swagger (OpenAPI) documentation for the API
+- JWT-secured API endpoints
 - Switchable data stores: in-memory, JSON and MongoDB
 - Joi validation and Mocha model tests
 
@@ -21,10 +23,11 @@ A directory of birdwatching locations in Ireland, where each placemark is a site
 | Category | Technologies |
 |---|---|
 | Frontend | Handlebars, Bulma, HTML5, CSS3 |
-| Backend | Node.js, Hapi.js, Joi |
+| Backend | Node.js, Hapi.js, Joi, Boom, Inert |
+| API | REST, hapi-swagger (OpenAPI), JWT (hapi-auth-jwt2, jsonwebtoken) |
 | Database | MongoDB (Mongoose), JSON and in-memory stores |
 | Testing | Mocha, Chai |
-| Tools | Git, GitHub, VS Code, ESLint, Prettier |
+| Tools | Git, GitHub, VS Code, ESLint, Prettier, Postman |
 
 ## Setup Instructions
 
@@ -45,14 +48,15 @@ cd placemark
 npm install
 ```
 
-3. Copy `.env_example` to `.env` and fill in your values (for example, your Mongo connection string).
+3. Copy `.env_example` to `.env` and fill in your values (for example, your Mongo connection string and cookie password, which is also used to sign JWTs).
 
 ## How to Run
 Start the app:
 ```bash
 npm run dev
 ```
-Then visit `http://localhost:3000` in your browser. Run the tests with:
+Then visit `http://localhost:3000` in your browser. The Swagger API documentation is at `http://localhost:3000/documentation`. 
+Run the tests with:
 ```bash
 npm run test
 ```
@@ -61,13 +65,14 @@ npm run test
 
 ### Architecture Choices
 - Separate store implementations (mem, JSON, Mongo) behind a single `db.js`, so the data layer can be swapped without changing controllers.
-- Joi schemas kept in one file to validate form input consistently.
+- Joi schemas kept in one file, used both to validate input and to generate the Swagger documentation.
+- The web app uses cookie authentication, while the API is secured with JWT, so each client type uses the mechanism that suits it.
 
 ### Trade-offs
-- Prioritised a solid data model and tests before building the API.
+- Built the models and tests first, then the API, so the data layer was solid before anything depended on it.
 
 ### Limitations
-- REST API, Swagger documentation and JWT authentication are not yet implemented.
+- Categories, admin features, image upload and deployment are not yet implemented.
 
 ## Reference List
 - [Class labs repository - starter project](https://github.com/rbirney/setu-sw-eng-2026-web-app-dev-labs)
@@ -92,6 +97,7 @@ npm run test
 - [HTTP Error Codes - 503](https://developer.mozilla.org/en-US/docs/Web/HTTP/Status/503)
 - [Open API](https://www.openapis.org/)
 - [Swagger](https://swagger.io/)
+- [hapi-swagger](https://github.com/hapi-swagger/hapi-swagger)
 - [Inert](https://hapi.dev/module/inert)
 - [Hapi Auth using JWT](https://github.com/dwyl/hapi-auth-jwt2)
 - [JSON Web Token](https://github.com/auth0/node-jsonwebtoken)
