@@ -5,6 +5,18 @@ import { serviceUrl } from "../fixtures.js";
 export const placemarkService = {
   placemarkUrl: serviceUrl,
 
+  async authenticate(user) {
+    const response = await axios.post(`${this.placemarkUrl}/api/users/authenticate`, user);
+    // eslint-disable-next-line dot-notation, prefer-template
+    axios.defaults.headers.common["Authorization"] = "Bearer " + response.data.token;
+    return response.data;
+  },
+
+  async clearAuth() {
+    // eslint-disable-next-line dot-notation
+    axios.defaults.headers.common["Authorization"] = "";
+  },
+
   async createUser(user) {
     const res = await axios.post(`${this.placemarkUrl}/api/users`, user);
     return res.data;
@@ -23,18 +35,6 @@ export const placemarkService = {
   async deleteAllUsers() {
     const res = await axios.delete(`${this.placemarkUrl}/api/users`);
     return res.data;
-  },
-
-  async authenticate(user) {
-    const response = await axios.post(`${this.placemarkUrl}/api/users/authenticate`, user);
-    // eslint-disable-next-line dot-notation, prefer-template
-    axios.defaults.headers.common["Authorization"] = "Bearer " + response.data.token;
-    return response.data;
-  },
-
-  async clearAuth() {
-    // eslint-disable-next-line dot-notation
-    axios.defaults.headers.common["Authorization"] = "";
   },
 
   async createLocation(location) {
