@@ -1,5 +1,7 @@
 import Boom from "@hapi/boom";
 import { db } from "../models/db.js";
+import { IdSpec, BirdSpec, BirdSpecPlus, BirdArraySpec } from "../models/joi-schemas.js";
+import { validationError } from "./logger.js";
 
 export const birdApi = {
   find: {
@@ -12,6 +14,10 @@ export const birdApi = {
         return Boom.serverUnavailable("Database Error");
       }
     },
+    tags: ["api"],
+    response: { schema: BirdArraySpec, failAction: validationError },
+    description: "Get all birds",
+    notes: "Returns all birds",
   },
 
   findOne: {
@@ -27,6 +33,11 @@ export const birdApi = {
         return Boom.serverUnavailable("No bird with this id");
       }
     },
+    tags: ["api"],
+    description: "Find a bird",
+    notes: "Returns a bird",
+    validate: { params: { id: IdSpec }, failAction: validationError },
+    response: { schema: BirdSpecPlus, failAction: validationError },
   },
 
   create: {
@@ -42,6 +53,11 @@ export const birdApi = {
         return Boom.serverUnavailable("Database Error");
       }
     },
+    tags: ["api"],
+    description: "Create a bird",
+    notes: "Returns newly created bird",
+    validate: { payload: BirdSpec },
+    response: { schema: BirdSpecPlus, failAction: validationError },
   },
 
   deleteAll: {
@@ -54,6 +70,8 @@ export const birdApi = {
         return Boom.serverUnavailable("Database Error");
       }
     },
+    tags: ["api"],
+    description: "Delete all birds",
   },
 
   deleteOne: {
@@ -70,5 +88,8 @@ export const birdApi = {
         return Boom.serverUnavailable("No Bird with this id");
       }
     },
+    tags: ["api"],
+    description: "Delete a bird",
+    validate: { params: { id: IdSpec }, failAction: validationError },
   },
 };

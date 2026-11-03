@@ -21,6 +21,22 @@ export const UserSpecPlus = UserSpec.keys({
 
 export const UserArray = Joi.array().items(UserSpecPlus).label("UserArray");
 
+export const BirdSpec = Joi.object()
+  .keys({
+    name: Joi.string().required().example("Brent Goose"),
+    colour: Joi.string().optional().example("Dark grey-brown with white neck patch"),
+    family: Joi.string().optional().example("Anatidae"),
+    locationid: IdSpec,
+  })
+  .label("Bird");
+
+export const BirdSpecPlus = BirdSpec.keys({
+  _id: IdSpec,
+  __v: Joi.number(),
+}).label("BirdPlus");
+
+export const BirdArraySpec = Joi.array().items(BirdSpecPlus).label("BirdArray");
+
 export const LocationSpec = {
   name: Joi.string().required(),
   desc: Joi.string().optional(),
