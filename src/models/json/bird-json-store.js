@@ -7,18 +7,18 @@ export const birdJsonStore = {
     return db.data.birds;
   },
 
-  async addBird(locationId, bird) {
+  async addBird(placemarkId, bird) {
     await db.read();
     bird._id = v4();
-    bird.locationid = locationId;
+    bird.placemarkid = placemarkId;
     db.data.birds.push(bird);
     await db.write();
     return bird;
   },
 
-  async getBirdsByLocationId(id) {
+  async getBirdsByPlacemarkId(id) {
     await db.read();
-    let foundBirds = db.data.birds.filter((bird) => bird.locationid === id);
+    let foundBirds = db.data.birds.filter((bird) => bird.placemarkid === id);
     if (!foundBirds) {
       foundBirds = null;
     }
@@ -34,9 +34,9 @@ export const birdJsonStore = {
     return foundBird;
   },
 
-  async getLocationBirds(locationId) {
+  async getPlacemarkBirds(placemarkId) {
     await db.read();
-    let foundBirds = birds.filter((bird) => bird.locationid === locationId);
+    let foundBirds = birds.filter((bird) => bird.placemarkid === placemarkId);
     if (!foundBirds) {
       foundBirds = null;
     }

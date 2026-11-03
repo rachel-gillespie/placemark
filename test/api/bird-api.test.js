@@ -12,13 +12,13 @@ suite("Bird API tests", () => {
     placemarkService.clearAuth();
     user = await placemarkService.createUser(maggie);
     await placemarkService.authenticate(maggie);
-    await placemarkService.deleteAllLocations();
+    await placemarkService.deleteAllPlacemarks();
     await placemarkService.deleteAllBirds();
     await placemarkService.deleteAllUsers();
     user = await placemarkService.createUser(maggie);
     await placemarkService.authenticate(maggie);
     saltee.userid = user._id;
-    wexford = await placemarkService.createLocation(saltee);
+    wexford = await placemarkService.createPlacemark(saltee);
   });
 
   teardown(async () => {});
@@ -57,15 +57,15 @@ suite("Bird API tests", () => {
     assert.equal(returnedBirds.length, 0);
   });
 
-  test("Denormalised location", async () => {
+  test("Denormalised placemark", async () => {
     for (let i = 0; i < testBirds.length; i += 1) {
       // eslint-disable-next-line no-await-in-loop
       await placemarkService.createBird(wexford._id, testBirds[i]);
     }
-    const returnedLocation = await placemarkService.getLocation(wexford._id);
-    assert.equal(returnedLocation.birds.length, testBirds.length);
+    const returnedPlacemark = await placemarkService.getPlacemark(wexford._id);
+    assert.equal(returnedPlacemark.birds.length, testBirds.length);
     for (let i = 0; i < testBirds.length; i += 1) {
-      assertSubset(testBirds[i], returnedLocation.birds[i]);
+      assertSubset(testBirds[i], returnedPlacemark.birds[i]);
     }
   });
 });

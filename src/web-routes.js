@@ -1,6 +1,6 @@
 import { dashboardController } from "./controllers/dashboard-controller.js";
 import { aboutController } from "./controllers/about-controller.js";
-import { locationController } from "./controllers/location-controller.js";
+import { placemarkController } from "./controllers/placemark-controller.js";
 import { accountsController } from "./controllers/accounts-controller.js";
 
 export const webRoutes = [
@@ -14,13 +14,13 @@ export const webRoutes = [
 
     { method: "GET", path: "/dashboard", config: dashboardController.index },
     { method: "GET", path: "/about", config: aboutController.index },
-    { method: "GET", path: "/location/{id}", config: locationController.index },
+    { method: "GET", path: "/placemark/{id}", config: placemarkController.index },
 
-    { method: "GET", path: "/dashboard/deletelocation/{id}", config: dashboardController.deleteLocation },
-    { method: "GET", path: "/location/{id}/deletebird/{birdid}", config: locationController.deleteBird },
+    { method: "GET", path: "/dashboard/deleteplacemark/{id}", config: dashboardController.deletePlacemark },
+    { method: "GET", path: "/placemark/{id}/deletebird/{birdid}", config: placemarkController.deleteBird },
 
-    { method: "POST", path: "/dashboard/addlocation", config: dashboardController.addLocation },
-    { method: "POST", path: "/location/{id}/addbird", config: locationController.addBird },
+    { method: "POST", path: "/dashboard/addplacemark", config: dashboardController.addPlacemark },
+    { method: "POST", path: "/placemark/{id}/addbird", config: placemarkController.addBird },
 
     { method: "GET", path: "/{param*}", handler: {directory: { path: "./public" } }, options: { auth: false } }
 ];

@@ -66,7 +66,7 @@ export const wexford = {
   lng: -6.45,
 };
 
-export const testLocations = [
+export const testPlacemarks = [
   {
     name: "Tramore Back Strand",
     desc: "Tidal flats good for waders at low tide.",

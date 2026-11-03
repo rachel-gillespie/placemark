@@ -5,13 +5,13 @@ export const accountsController = {
   index: {
     auth: false,
     handler: function (request, h) {
-      return h.view("main", { title: "Welcome to Locations" });
+      return h.view("main", { title: "Welcome to Placemarks" });
     },
   },
   showSignup: {
     auth: false,
     handler: function (request, h) {
-      return h.view("signup-view", { title: "Sign up for Locations" });
+      return h.view("signup-view", { title: "Sign up for Placemarks" });
     },
   },
   signup: {
@@ -32,7 +32,7 @@ export const accountsController = {
   showLogin: {
     auth: false,
     handler: function (request, h) {
-      return h.view("login-view", { title: "Login to Locations" });
+      return h.view("login-view", { title: "Login to Placemarks" });
     },
   },
  login: {

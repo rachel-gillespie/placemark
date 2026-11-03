@@ -1,6 +1,6 @@
 import { assert } from "chai";
 import { db } from "../../src/models/db.js";
-import { testLocations, testBirds, curlew, saltee, wexford, testUsers } from "../fixtures.js";
+import { testPlacemarks, testBirds, curlew, saltee, wexford, testUsers } from "../fixtures.js";
 import { assertSubset } from "../test-utils.js";
 
 suite("Bird Model tests", () => {
@@ -9,9 +9,9 @@ suite("Bird Model tests", () => {
 
   setup(async () => {
     db.init("mongo");
-    await db.locationStore.deleteAllLocations();
+    await db.placemarkStore.deleteAllPlacemarks();
     await db.birdStore.deleteAllBirds();
-    salteeList = await db.locationStore.addLocation(saltee);
+    salteeList = await db.placemarkStore.addPlacemark(saltee);
     for (let i = 0; i < testBirds.length; i += 1) {
       // eslint-disable-next-line no-await-in-loop
       testBirds[i] = await db.birdStore.addBird(salteeList._id, testBirds[i]);
@@ -19,14 +19,14 @@ suite("Bird Model tests", () => {
   });
 
   test("create single bird", async () => {
-    const wexfordList = await db.locationStore.addLocation(wexford);
+    const wexfordList = await db.placemarkStore.addPlacemark(wexford);
     const bird = await db.birdStore.addBird(salteeList._id, curlew)
     assert.isNotNull(bird._id);
     assertSubset (curlew, bird);
   });
 
   test("get multiple birds", async () => {
-    const birds = await db.birdStore.getBirdsByLocationId(salteeList._id);
+    const birds = await db.birdStore.getBirdsByPlacemarkId(salteeList._id);
     assert.equal(birds.length, testBirds.length)
   });
 
@@ -39,7 +39,7 @@ suite("Bird Model tests", () => {
   });
 
   test("get a bird - success", async () => {
-    const wexfordList = await db.locationStore.addLocation(wexford);
+    const wexfordList = await db.placemarkStore.addPlacemark(wexford);
     const bird = await db.birdStore.addBird(wexfordList._id, curlew)
     const newBird = await db.birdStore.getBirdById(bird._id);
     assertSubset (curlew, newBird);
@@ -48,7 +48,7 @@ suite("Bird Model tests", () => {
   test("delete one bird - success", async () => {
     await db.birdStore.deleteBird(testBirds[0]._id);
     const birds = await db.birdStore.getAllBirds();
-    assert.equal(birds.length, testLocations.length - 1);
+    assert.equal(birds.length, testPlacemarks.length - 1);
     const deletedBird = await db.birdStore.getBirdById(testBirds[0]._id);
     assert.isNull(deletedBird);
   });
@@ -61,6 +61,6 @@ suite("Bird Model tests", () => {
   test("delete one bird - fail", async () => {
     await db.birdStore.deleteBird("bad-id");
     const birds = await db.birdStore.getAllBirds();
-    assert.equal(birds.length, testLocations.length);
+    assert.equal(birds.length, testPlacemarks.length);
   });
 });

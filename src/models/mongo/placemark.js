@@ -2,7 +2,7 @@ import Mongoose from "mongoose";
 
 const { Schema } = Mongoose;
 
-const locationSchema = new Schema({
+const placemarkSchema = new Schema({
   name: String,
   desc: String,
   lat: Number,
@@ -13,4 +13,4 @@ const locationSchema = new Schema({
   },
 });
 
-export const Location = Mongoose.model("Location", locationSchema);
+export const Placemark = Mongoose.model("Placemark", placemarkSchema);

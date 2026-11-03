@@ -7,15 +7,15 @@ export const birdMemStore = {
     return birds;
   },
 
-  async addBird(locationId, bird) {
+  async addBird(placemarkId, bird) {
     bird._id = v4();
-    bird.locationId = locationId;
+    bird.placemarkId = placemarkId;
     birds.push(bird);
     return bird;
   },
 
-  async getBirdsByLocationId(id) {
-    return birds.filter((bird) => bird.locationId === id);
+  async getBirdsByPlacemarkId(id) {
+    return birds.filter((bird) => bird.placemarkId === id);
   },
 
   async getBirdById(id) {
@@ -26,8 +26,8 @@ export const birdMemStore = {
     return foundBird;
   },
 
-  async getLocationBirds(locationId) {
-    let foundBirds = birds.filter((bird) => bird.locationid === locationId);
+  async getPlacemarkBirds(placemarkId) {
+    let foundBirds = birds.filter((bird) => bird.placemarkid === placemarkId);
     if (!foundBirds) {
       foundBirds = null;
     }

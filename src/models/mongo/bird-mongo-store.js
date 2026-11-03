@@ -7,17 +7,17 @@ export const birdMongoStore = {
     return birds;
   },
 
-  async addBird(locationId, bird) {
+  async addBird(placemarkId, bird) {
     const newBird = new Bird({
       ...bird,
-      locationid: locationId
+      placemarkid: placemarkId
     });
     const birdObj = await newBird.save();
     return this.getBirdById(birdObj._id);
   },
 
-  async getBirdsByLocationId(id) {
-    const birds = await Bird.find({ locationid: id }).lean();
+  async getBirdsByPlacemarkId(id) {
+    const birds = await Bird.find({ placemarkid: id }).lean();
     return birds;
   },
 

@@ -6,9 +6,9 @@ const birdSchema = new Schema({
   name: String,
   colour: String,
   family: String,
-  locationid: {
+  placemarkid: {
     type: Schema.Types.ObjectId,
-    ref: "Location",
+    ref: "Placemark",
   },
 });
 

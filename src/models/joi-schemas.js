@@ -26,7 +26,7 @@ export const BirdSpec = Joi.object()
     name: Joi.string().required().example("Brent Goose"),
     colour: Joi.string().optional().example("Dark grey-brown with white neck patch"),
     family: Joi.string().optional().example("Anatidae"),
-    locationid: IdSpec,
+    placemarkid: IdSpec,
   })
   .label("Bird");
 
@@ -37,7 +37,7 @@ export const BirdSpecPlus = BirdSpec.keys({
 
 export const BirdArraySpec = Joi.array().items(BirdSpecPlus).label("BirdArray");
 
-export const LocationSpec = Joi.object()
+export const PlacemarkSpec = Joi.object()
   .keys({
     name: Joi.string().required().example("Tramore Back Strand"),
     desc: Joi.string().optional().example("Tidal flats good for waders at low tide."),
@@ -46,11 +46,11 @@ export const LocationSpec = Joi.object()
     userid: IdSpec,
     birds: BirdArraySpec,
   })
-  .label("Location");
+  .label("Placemark");
 
-  export const LocationSpecPlus = LocationSpec.keys({
+  export const PlacemarkSpecPlus = PlacemarkSpec.keys({
     _id: IdSpec,
     __v: Joi.number(),
-  }).label("LocationPlus");
+  }).label("PlacemarkPlus");
   
-  export const LocationArraySpec = Joi.array().items(LocationSpecPlus).label("LocationArray");
+  export const PlacemarkArraySpec = Joi.array().items(PlacemarkSpecPlus).label("PlacemarkArray");

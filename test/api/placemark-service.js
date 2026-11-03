@@ -37,33 +37,33 @@ export const placemarkService = {
     return res.data;
   },
 
-  async createLocation(location) {
-    const res = await axios.post(`${this.placemarkUrl}/api/locations`, location);
+  async createPlacemark(placemark) {
+    const res = await axios.post(`${this.placemarkUrl}/api/placemarks`, placemark);
     return res.data;
   },
 
-  async deleteAllLocations() {
-    const response = await axios.delete(`${this.placemarkUrl}/api/locations`);
+  async deleteAllPlacemarks() {
+    const response = await axios.delete(`${this.placemarkUrl}/api/placemarks`);
     return response.data;
   },
 
-  async deleteLocation(id) {
-    const response = await axios.delete(`${this.placemarkUrl}/api/locations/${id}`);
+  async deletePlacemark(id) {
+    const response = await axios.delete(`${this.placemarkUrl}/api/placemarks/${id}`);
     return response;
   },
 
-  async getAllLocations() {
-    const res = await axios.get(`${this.placemarkUrl}/api/locations`);
+  async getAllPlacemarks() {
+    const res = await axios.get(`${this.placemarkUrl}/api/placemarks`);
     return res.data;
   },
 
-  async getLocation(id) {
-    const res = await axios.get(`${this.placemarkUrl}/api/locations/${id}`);
+  async getPlacemark(id) {
+    const res = await axios.get(`${this.placemarkUrl}/api/placemarks/${id}`);
     return res.data;
   },
 
   async createBird(id, bird) {
-    const res = await axios.post(`${this.placemarkUrl}/api/locations/${id}/birds`, bird);
+    const res = await axios.post(`${this.placemarkUrl}/api/placemarks/${id}/birds`, bird);
     return res.data;
   },
 

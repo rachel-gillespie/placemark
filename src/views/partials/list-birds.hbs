@@ -8,7 +8,7 @@
     </tr>
   </thead>
   <tbody>
-    {{#each location.birds}}
+    {{#each placemark.birds}}
       <tr>
         <td>
           {{name}}
@@ -20,7 +20,7 @@
           {{family}}
         </td>
         <td>
-          <a href="/location/{{../location._id}}/deletebird/{{_id}}" class="ui icon button">
+          <a href="/placemark/{{../placemark._id}}/deletebird/{{_id}}" class="ui icon button">
             <i class="fas fa-trash"></i>
           </a>
         </td>
