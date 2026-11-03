@@ -19,4 +19,6 @@ export const apiRoutes = [
   { method: "POST", path: "/api/locations/{id}/birds", config: birdApi.create },
   { method: "DELETE", path: "/api/birds", config: birdApi.deleteAll },
   { method: "DELETE", path: "/api/birds/{id}", config: birdApi.deleteOne },
+
+  { method: "POST", path: "/api/users/authenticate", config: userApi.authenticate },
 ];
