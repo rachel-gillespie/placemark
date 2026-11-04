@@ -44,6 +44,19 @@ export const BirdSpecPlus = BirdSpec.keys({
 
 export const BirdArraySpec = Joi.array().items(BirdSpecPlus).label("BirdArray");
 
+export const CategorySpec = Joi.object()
+  .keys({
+    title: Joi.string().required().example("Estuary"),
+  })
+  .label("Category");
+
+export const CategorySpecPlus = CategorySpec.keys({
+  _id: IdSpec,
+  __v: Joi.number(),
+}).label("CategoryPlus");
+
+export const CategoryArraySpec = Joi.array().items(CategorySpecPlus).label("CategoryArray");
+
 export const PlacemarkSpec = Joi.object()
   .keys({
     name: Joi.string().required().example("Tramore Back Strand"),
@@ -51,13 +64,14 @@ export const PlacemarkSpec = Joi.object()
     lat: Joi.number().allow("").required().example(53.57),
     lng: Joi.number().allow("").required().example(-7.98),
     userid: IdSpec,
+    categoryid: IdSpec,
     birds: BirdArraySpec,
   })
   .label("Placemark");
 
-  export const PlacemarkSpecPlus = PlacemarkSpec.keys({
-    _id: IdSpec,
-    __v: Joi.number(),
-  }).label("PlacemarkPlus");
-  
-  export const PlacemarkArraySpec = Joi.array().items(PlacemarkSpecPlus).label("PlacemarkArray");
+export const PlacemarkSpecPlus = PlacemarkSpec.keys({
+  _id: IdSpec,
+  __v: Joi.number(),
+}).label("PlacemarkPlus");
+
+export const PlacemarkArraySpec = Joi.array().items(PlacemarkSpecPlus).label("PlacemarkArray");
