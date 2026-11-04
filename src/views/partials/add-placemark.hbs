@@ -1,9 +1,21 @@
 <form action="/dashboard/addplacemark" method="POST">
   <div class="field">
-    <label class="label">Placemark</label> <input class="input" type="text" placeholder="Enter placemark" name="name">
-    <label class="label">Description</label> <input class="input" type="text" placeholder="Enter description" name="desc">
-    <label class="label">Latitude</label> <input class="input" type="text" placeholder="Enter latitude" name="lat">
-    <label class="label">Longitude</label> <input class="input" type="text" placeholder="Enter longitude" name="lng">
+    <label class="label">Placemark</label>
+    <input class="input" type="text" placeholder="Enter placemark" name="name" />
+    <label class="label">Description</label>
+    <input class="input" type="text" placeholder="Enter description" name="desc" />
+    <label class="label">Latitude</label>
+    <input class="input" type="text" placeholder="Enter latitude" name="lat" />
+    <label class="label">Longitude</label>
+    <input class="input" type="text" placeholder="Enter longitude" name="lng" />
+    <label class="label">Category</label>
+    <div class="select">
+      <select name="categoryid" required>
+        {{#each categories}}
+          <option value="{{_id}}">{{title}}</option>
+        {{/each}}
+      </select>
+    </div>
   </div>
   <button class="button is-link">Add Placemark</button>
 </form>
