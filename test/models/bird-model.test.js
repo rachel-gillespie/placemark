@@ -4,7 +4,6 @@ import { testPlacemarks, testBirds, curlew, saltee, wexford, testUsers } from ".
 import { assertSubset } from "../test-utils.js";
 
 suite("Bird Model tests", () => {
-
   let salteeList = null;
 
   setup(async () => {
@@ -20,14 +19,14 @@ suite("Bird Model tests", () => {
 
   test("create single bird", async () => {
     const wexfordList = await db.placemarkStore.addPlacemark(wexford);
-    const bird = await db.birdStore.addBird(salteeList._id, curlew)
+    const bird = await db.birdStore.addBird(salteeList._id, curlew);
     assert.isNotNull(bird._id);
-    assertSubset (curlew, bird);
+    assertSubset(curlew, bird);
   });
 
   test("get multiple birds", async () => {
     const birds = await db.birdStore.getBirdsByPlacemarkId(salteeList._id);
-    assert.equal(birds.length, testBirds.length)
+    assert.equal(birds.length, testBirds.length);
   });
 
   test("delete all birds", async () => {
@@ -40,15 +39,15 @@ suite("Bird Model tests", () => {
 
   test("get a bird - success", async () => {
     const wexfordList = await db.placemarkStore.addPlacemark(wexford);
-    const bird = await db.birdStore.addBird(wexfordList._id, curlew)
+    const bird = await db.birdStore.addBird(wexfordList._id, curlew);
     const newBird = await db.birdStore.getBirdById(bird._id);
-    assertSubset (curlew, newBird);
+    assertSubset(curlew, newBird);
   });
 
   test("delete one bird - success", async () => {
     await db.birdStore.deleteBird(testBirds[0]._id);
     const birds = await db.birdStore.getAllBirds();
-    assert.equal(birds.length, testPlacemarks.length - 1);
+    assert.equal(birds.length, testBirds.length - 1);
     const deletedBird = await db.birdStore.getBirdById(testBirds[0]._id);
     assert.isNull(deletedBird);
   });
@@ -61,6 +60,6 @@ suite("Bird Model tests", () => {
   test("delete one bird - fail", async () => {
     await db.birdStore.deleteBird("bad-id");
     const birds = await db.birdStore.getAllBirds();
-    assert.equal(birds.length, testPlacemarks.length);
+    assert.equal(birds.length, testBirds.length);
   });
 });
