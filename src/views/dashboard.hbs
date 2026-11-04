@@ -1,6 +1,16 @@
 {{> menu active="dashboard"}}
 
 <section class="section">
-  {{> list-placemarks}}
+{{#each groups}}
+  <h2 class="title is-5">{{title}}</h2>
+  {{> list-placemarks placemarks=placemarks}}
+{{/each}}
+
+{{#if uncategorised.length}}
+  <h2 class="title is-5">Uncategorised</h2>
+  {{> list-placemarks placemarks=uncategorised}}
+{{/if}}
+
   {{> add-placemark}}
+  
 </section>

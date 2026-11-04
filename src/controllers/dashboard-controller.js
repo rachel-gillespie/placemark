@@ -1,15 +1,41 @@
 import { db } from "../models/db.js";
 import { PlacemarkSpec } from "../models/joi-schemas.js";
 
+/**
+ * Groups placemarks by their category.
+ * @param {Array} categories - All categories ({ _id, title }).
+ * @param {Array} placemarks - Placemarks to group ({ categoryid, ... }).
+ * @returns {{ groups: Array, uncategorised: Array }} Groups that contain
+ * placemarks, plus placemarks with no matching category.
+ */
+
+function groupByCategory(categories, placemarks) {
+  const groups = categories
+    .map((category) => ({
+      title: category.title,
+      placemarks: placemarks.filter((p) => String(p.categoryid) === String(category._id)),
+    }))
+    .filter((group) => group.placemarks.length > 0);
+
+  const uncategorised = placemarks.filter((p) => !categories.some((category) => String(category._id) === String(p.categoryid)));
+
+  return { groups, uncategorised };
+}
+
 export const dashboardController = {
   index: {
     handler: async function (request, h) {
       const loggedInUser = request.auth.credentials;
       const placemarks = await db.placemarkStore.getUserPlacemarks(loggedInUser._id);
+      const categories = await db.categoryStore.getAllCategories();
+      const { groups, uncategorised } = groupByCategory(categories, placemarks);
       const viewData = {
         title: "Placemark Dashboard",
         user: loggedInUser,
         placemarks: placemarks,
+        categories: categories,
+        groups: groups,
+        uncategorised: uncategorised,
       };
       return h.view("dashboard", viewData);
     },
@@ -22,17 +48,31 @@ export const dashboardController = {
       failAction: async function (request, h, error) {
         const loggedInUser = request.auth.credentials;
         const placemarks = await db.placemarkStore.getUserPlacemarks(loggedInUser._id);
-        return h.view("dashboard", { title: "Add Placemark error", placemarks, errors: error.details }).takeover().code(400);
+        const categories = await db.categoryStore.getAllCategories();
+        const { groups, uncategorised } = groupByCategory(categories, placemarks);
+        return h
+          .view("dashboard", {
+            title: "Add Placemark error",
+            user: loggedInUser,
+            placemarks,
+            categories,
+            groups,
+            uncategorised,
+            errors: error.details,
+          })
+          .takeover()
+          .code(400);
       },
     },
     handler: async function (request, h) {
       const loggedInUser = request.auth.credentials;
-      const newPlacemark= {
+      const newPlacemark = {
         userid: loggedInUser._id,
         name: request.payload.name,
         desc: request.payload.desc,
         lat: request.payload.lat,
         lng: request.payload.lng,
+        categoryid: request.payload.categoryid,
       };
       await db.placemarkStore.addPlacemark(newPlacemark);
       return h.redirect("/dashboard");
@@ -46,5 +86,4 @@ export const dashboardController = {
       return h.redirect("/dashboard");
     },
   },
-
 };

@@ -11,6 +11,10 @@ const placemarkSchema = new Schema({
     type: Schema.Types.ObjectId,
     ref: "User",
   },
+  categoryid: {
+    type: Schema.Types.ObjectId,
+    ref: "Category",
+  },
 });
 
 export const Placemark = Mongoose.model("Placemark", placemarkSchema);
