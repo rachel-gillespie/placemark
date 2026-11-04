@@ -57,6 +57,20 @@ export const testBirds = [
   },
 ];
 
+export const estuary = {
+  title: "Estuary",
+};
+
+export const bog = {
+  title: "Bog",
+};
+
+export const cliff = {
+  title: "Cliff and Island",
+};
+
+export const testCategories = [estuary, bog, cliff];
+
 export const saltee = {
   name: "Saltee Islands",
   desc: "Seabird colonies, best in summer.",
