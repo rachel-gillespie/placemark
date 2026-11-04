@@ -1,3 +1,4 @@
+import Mongoose from "mongoose";
 import { Category } from "./category.js";
 
 export const categoryMongoStore = {
