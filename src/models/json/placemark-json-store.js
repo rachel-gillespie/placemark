@@ -43,4 +43,13 @@ export const placemarkJsonStore = {
     db.data.placemarks = [];
     await db.write();
   },
+
+  async updatePlacemark(placemark, updatedPlacemark) {
+    placemark.name = updatedPlacemark.name;
+    placemark.desc = updatedPlacemark.desc;
+    placemark.lat = updatedPlacemark.lat;
+    placemark.lng = updatedPlacemark.lng;
+    placemark.categoryid = updatedPlacemark.categoryid;
+    await db.write();
+  },
 };

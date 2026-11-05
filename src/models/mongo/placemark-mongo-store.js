@@ -40,5 +40,15 @@ export const placemarkMongoStore = {
 
   async deleteAllPlacemarks() {
     await Placemark.deleteMany({});
-  }
+  },
+
+  async updatePlacemark(placemark, updatedPlacemark) {
+    const placemarkDoc = await Placemark.findOne({ _id: placemark._id });
+    placemarkDoc.name = updatedPlacemark.name;
+    placemarkDoc.desc = updatedPlacemark.desc;
+    placemarkDoc.lat = updatedPlacemark.lat;
+    placemarkDoc.lng = updatedPlacemark.lng;
+    placemarkDoc.categoryid = updatedPlacemark.categoryid;
+    await placemarkDoc.save();
+  },
 };

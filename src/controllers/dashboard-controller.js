@@ -1,3 +1,4 @@
+import { validate } from "uuid";
 import { db } from "../models/db.js";
 import { PlacemarkSpec } from "../models/joi-schemas.js";
 
@@ -81,7 +82,11 @@ export const dashboardController = {
 
   deletePlacemark: {
     handler: async function (request, h) {
+      const loggedInUser = request.auth.credentials;
       const placemark = await db.placemarkStore.getPlacemarkById(request.params.id);
+      if (String(placemark.userid) !== String(loggedInUser._id)) {
+        return h.redirect("/dashboard");
+      }
       await db.placemarkStore.deletePlacemarkById(placemark._id);
       return h.redirect("/dashboard");
     },

@@ -2,12 +2,11 @@ import { assert } from "chai";
 import { EventEmitter } from "events";
 import { assertSubset } from "../test-utils.js";
 import { db } from "../../src/models/db.js";
-import { saltee, testPlacemarks } from "../fixtures.js";
+import { saltee, wexford, testPlacemarks } from "../fixtures.js";
 
 EventEmitter.setMaxListeners(25);
 
 suite("Placemark Model tests", () => {
-
   setup(async () => {
     db.init("mongo");
     await db.placemarkStore.deleteAllPlacemarks();
@@ -55,5 +54,13 @@ suite("Placemark Model tests", () => {
     await db.placemarkStore.deletePlacemarkById("bad-id");
     const allPlacemarks = await db.placemarkStore.getAllPlacemarks();
     assert.equal(testPlacemarks.length, allPlacemarks.length);
+  });
+
+  test("update placemark", async () => {
+    const placemark = await db.placemarkStore.addPlacemark(saltee);
+    const newPlacemark = await db.placemarkStore.addPlacemark(wexford);
+    await db.placemarkStore.updatePlacemark(placemark, newPlacemark);
+    const updated = await db.placemarkStore.getPlacemarkById(placemark._id);
+    assert.equal(updated.name, "Wexford Wildfowl Reserve");
   });
 });

@@ -14,13 +14,13 @@ export const placemarksMemStore = {
     placemarks.push(placemark);
     return placemark;
   },
-  
+
   async getPlacemarkById(id) {
     const list = placemarks.find((placemark) => placemark._id === id);
     list.birds = await birdMemStore.getBirdsByPlacemarkId(list._id);
     return list;
   },
-  
+
   async getUserPlacemarks(userid) {
     return placemarks.filter((placemark) => placemark.userid === userid);
   },
@@ -33,4 +33,12 @@ export const placemarksMemStore = {
   async deleteAllPlacemarks() {
     placemarks = [];
   },
-}; 
+
+  async updatePlacemark(placemark, updatedPlacemark) {
+    placemark.name = updatedPlacemark.name;
+    placemark.desc = updatedPlacemark.desc;
+    placemark.lat = updatedPlacemark.lat;
+    placemark.lng = updatedPlacemark.lng;
+    placemark.categoryid = updatedPlacemark.categoryid;
+  },
+};
