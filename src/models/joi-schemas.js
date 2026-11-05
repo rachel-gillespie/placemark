@@ -61,8 +61,8 @@ export const PlacemarkSpec = Joi.object()
   .keys({
     name: Joi.string().required().example("Tramore Back Strand"),
     desc: Joi.string().optional().example("Tidal flats good for waders at low tide."),
-    lat: Joi.number().allow("").required().example(53.57),
-    lng: Joi.number().allow("").required().example(-7.98),
+    lat: Joi.number().required().example(53.57),
+    lng: Joi.number().required().example(-7.98),
     userid: IdSpec,
     categoryid: IdSpec,
     birds: BirdArraySpec,

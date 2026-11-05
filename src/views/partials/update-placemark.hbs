@@ -1,0 +1,17 @@
+<form action="/placemark/{{placemark._id}}/update" method="POST">
+  <div class="field">
+    <label class="label">Placemark</label> <input class="input" type="text" name="name" value="{{placemark.name}}">
+    <label class="label">Description</label> <input class="input" type="text" name="desc" value="{{placemark.desc}}">
+    <label class="label">Latitude</label> <input class="input" type="text" name="lat" value="{{placemark.lat}}">
+    <label class="label">Longitude</label> <input class="input" type="text" name="lng" value="{{placemark.lng}}">
+    <label class="label">Category</label>
+    <div class="select">
+      <select name="categoryid" required>
+        {{#each categories}}
+          <option value="{{_id}}" {{#if selected}}selected{{/if}}>{{title}}</option>
+        {{/each}}
+      </select>
+    </div>
+  </div>
+  <button class="button is-link">Update Placemark</button>
+</form>
