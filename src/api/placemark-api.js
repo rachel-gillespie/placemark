@@ -44,6 +44,25 @@ export const placemarkApi = {
     response: { schema: PlacemarkSpecPlus, failAction: validationError },
   },
 
+  findByUser: {
+    auth: {
+      strategy: "jwt",
+    },
+    handler: async function (request, h) {
+      try {
+        const userid = request.auth.credentials._id;
+        const userPlacemark = await db.placemarkStore.getUserPlacemark(userid);
+        return userPlacemark;
+      } catch (err) {
+        return Boom.serverUnavailable("Database Error");
+      }
+    },
+    tags: ["api"],
+    response: { schema: PlacemarkArraySpec, failAction: validationError },
+    description: "Get all placemarks belonging to the authenticated user",
+    notes: "Returns all placemarks belonging to the authenticated user",
+  },
+
   create: {
     auth: {
       strategy: "jwt",

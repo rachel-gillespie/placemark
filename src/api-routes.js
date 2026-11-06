@@ -13,6 +13,7 @@ export const apiRoutes = [
   { method: "GET", path: "/api/placemarks", config: placemarkApi.find },
   { method: "GET", path: "/api/placemarks/{id}", config: placemarkApi.findOne },
   { method: "DELETE", path: "/api/placemarks/{id}", config: placemarkApi.deleteOne },
+  { method: "GET", path: "/api/placemarks/user", config: placemarkApi.findByUser },
 
   { method: "GET", path: "/api/birds", config: birdApi.find },
   { method: "GET", path: "/api/birds/{id}", config: birdApi.findOne },
