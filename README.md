@@ -53,7 +53,7 @@ cd placemark
 2. Install dependencies:
 
 ```bash
-npm install
+npm install --force
 ```
 
 3. Copy `.env_example` to `.env` and fill in your values (for example, your Mongo connection string and cookie password, which is also used to sign JWTs).
@@ -119,3 +119,4 @@ npm run test
 - [JSON Web Token](https://github.com/auth0/node-jsonwebtoken)
 - [JSON Web Token (JWT) Debugger](https://jwt.io/)
 - [Curl](https://curl.se/)
+- [Mongoose Seeder Utility](https://github.com/ermaxnet/mais-mongoose-seeder)
