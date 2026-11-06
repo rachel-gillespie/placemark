@@ -3,7 +3,6 @@ import { assert } from "chai";
 import { placemarkService } from "./placemark-service.js";
 import { assertSubset } from "../test-utils.js";
 import { maggieCredentials, maggie, saltee, testPlacemarks } from "../fixtures.js";
-import { db } from "../../src/models/db.js";
 
 EventEmitter.setMaxListeners(25);
 
@@ -18,7 +17,6 @@ suite("Placemark API tests", () => {
     await placemarkService.deleteAllUsers();
     user = await placemarkService.createUser(maggie);
     await placemarkService.authenticate(maggieCredentials);
-    saltee.userid = user._id;
   });
 
   teardown(async () => {});
@@ -27,6 +25,7 @@ suite("Placemark API tests", () => {
     const returnedPlacemark = await placemarkService.createPlacemark(saltee);
     assert.isNotNull(returnedPlacemark);
     assertSubset(saltee, returnedPlacemark);
+    assert.equal(returnedPlacemark.userid, user._id);
   });
 
   test("delete a placemark", async () => {

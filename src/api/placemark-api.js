@@ -51,7 +51,11 @@ export const placemarkApi = {
     handler: async function (request, h) {
       try {
         const placemark = request.payload;
-        const newPlacemark = await db.placemarkStore.addPlacemark(placemark);
+        const userid = request.auth.credentials._id;
+        const newPlacemark = await db.placemarkStore.addPlacemark({
+          ...placemark,
+          userid,
+        });
         if (newPlacemark) {
           return h.response(newPlacemark).code(201);
         }
