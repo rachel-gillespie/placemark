@@ -7,6 +7,7 @@ const placemarkSchema = new Schema({
   desc: String,
   lat: Number,
   lng: Number,
+  img: String,
   userid: {
     type: Schema.Types.ObjectId,
     ref: "User",

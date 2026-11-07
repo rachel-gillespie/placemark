@@ -12,16 +12,16 @@ export const webRoutes = [
   { method: "POST", path: "/authenticate", config: accountsController.login },
 
   { method: "GET", path: "/dashboard", config: dashboardController.index },
-  { method: "GET", path: "/about", config: aboutController.index },
-  { method: "GET", path: "/placemark/{id}", config: placemarkController.index },
-
-  { method: "GET", path: "/dashboard/deleteplacemark/{id}", config: dashboardController.deletePlacemark },
-  { method: "GET", path: "/placemark/{id}/deletebird/{birdid}", config: placemarkController.deleteBird },
-
   { method: "POST", path: "/dashboard/addplacemark", config: dashboardController.addPlacemark },
-  { method: "POST", path: "/placemark/{id}/addbird", config: placemarkController.addBird },
+  { method: "GET", path: "/dashboard/deleteplacemark/{id}", config: dashboardController.deletePlacemark },
 
+  { method: "GET", path: "/about", config: aboutController.index },
+
+  { method: "GET", path: "/placemark/{id}", config: placemarkController.index },
   { method: "POST", path: "/placemark/{id}/update", config: placemarkController.update },
+  { method: "POST", path: "/placemark/{id}/uploadimage", config: placemarkController.uploadImage },
+  { method: "POST", path: "/placemark/{id}/addbird", config: placemarkController.addBird },
+  { method: "GET", path: "/placemark/{id}/deletebird/{birdid}", config: placemarkController.deleteBird },
 
   { method: "GET", path: "/{param*}", handler: { directory: { path: "./public" } }, options: { auth: false } },
 ];

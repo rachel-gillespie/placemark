@@ -120,3 +120,4 @@ npm run test
 - [JSON Web Token (JWT) Debugger](https://jwt.io/)
 - [Curl](https://curl.se/)
 - [Mongoose Seeder Utility](https://github.com/ermaxnet/mais-mongoose-seeder)
+- [Cloudinary](https://cloudinary.com/)

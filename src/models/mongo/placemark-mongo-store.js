@@ -48,6 +48,7 @@ export const placemarkMongoStore = {
     placemarkDoc.desc = updatedPlacemark.desc;
     placemarkDoc.lat = updatedPlacemark.lat;
     placemarkDoc.lng = updatedPlacemark.lng;
+    placemarkDoc.img = updatedPlacemark.img;
     placemarkDoc.categoryid = updatedPlacemark.categoryid;
     await placemarkDoc.save();
   },

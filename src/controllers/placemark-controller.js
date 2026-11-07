@@ -1,5 +1,6 @@
 import { db } from "../models/db.js";
 import { BirdSpec, PlacemarkSpec } from "../models/joi-schemas.js";
+import { imageStore } from "../models/image-store.js";
 
 // Marks the placemark’s current category as selected, so you don’t need a custom Handlebars helper.
 async function getCategoryOptions(placemark) {
@@ -54,6 +55,30 @@ export const placemarkController = {
     },
   },
 
+  uploadImage: {
+    handler: async function (request, h) {
+      try {
+        const placemark = await db.placemarkStore.getPlacemarkById(request.params.id);
+        const file = request.payload.imagefile;
+        if (Object.keys(file).length > 0) {
+          const url = await imageStore.uploadImage(request.payload.imagefile);
+          placemark.img = url;
+          await db.placemarkStore.updatePlacemark(placemark, placemark);
+        }
+        return h.redirect(`/placemark/${placemark._id}`);
+      } catch (err) {
+        console.log(err);
+        return h.redirect(`/placemark/${placemark._id}`);
+      }
+    },
+    payload: {
+      multipart: true,
+      output: "data",
+      maxBytes: 209715200,
+      parse: true,
+    },
+  },
+
   addBird: {
     validate: {
       payload: BirdSpec,
@@ -69,7 +94,7 @@ export const placemarkController = {
       const newBird = {
         name: request.payload.name,
         colour: request.payload.colour,
-        family: (request.payload.family),
+        family: request.payload.family,
       };
       await db.birdStore.addBird(placemark._id, newBird);
       return h.redirect(`/placemark/${placemark._id}`);
