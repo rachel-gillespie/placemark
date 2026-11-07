@@ -1,4 +1,4 @@
-# PlaceMark 0.1.0
+# PlaceMark 0.2.0
 
 ## The concept
 
@@ -37,9 +37,12 @@ A directory of birdwatching locations in Ireland, where each placemark is a site
 
 ### Prerequisites
 
-- Node.js installed
-- A MongoDB database (local or Atlas) if using the Mongo store
+- Node.js 20, 21, 22 or 23
+- MongoDB running locally or a MongoDB Atlas connection
 - A browser
+- Git
+
+The current server starts with the MongoDB data store. JSON and in-memory stores are also implemented for development and testing.
 
 ### Installation
 
@@ -56,38 +59,91 @@ cd placemark
 npm install --force
 ```
 
-3. Copy `.env_example` to `.env` and fill in your values (for example, your Mongo connection string and cookie password, which is also used to sign JWTs).
+3. Create a .env file in the project root. Add your MongoDB connection and authentication settings:
+
+```bash
+db=mongodb://localhost:27017/placemark
+COOKIE_NAME=placemark
+COOKIE_PASSWORD=replace-with-a-random-string-of-at-least-32-characters
+DOTENV_CONFIG_QUIET=true
+```
 
 ## How to Run
 
-Start the app:
+Start the application in development mode:
 
 ```bash
 npm run dev
 ```
 
-Then visit `http://localhost:3000` in your browser. The Swagger API documentation is at `http://localhost:3000/documentation`.
-Run the tests with:
-
+Alternatively, start it without file watching:
 ```bash
-npm run test
+npm start
+```
+
+Then visit:
+
+- Web application: (http://localhost:3000)
+- API documentation: (http://localhost:3000/documentation)
+
+Running Tests:
+
+Run the complete test suite:
+```bash
+npm test
+```
+Run model tests only:
+```bash
+npm run testmodels
+```
+Run API tests only:
+```bash
+npm run testapi
+```
+The API tests expect the application to be running at http://localhost:3000 and require a working MongoDB connection.
+
+Example API Workflow
+Create a user:
+```bash
+curl -X POST http://localhost:3000/api/users \
+  -H "Content-Type: application/json" \
+  -d '{"firstName":"Maggie","lastName":"Simpson","email":"maggie@example.com","password":"secret"}'
+```
+
+Authenticate and copy the returned token:
+```bash
+curl -X POST http://localhost:3000/api/users/authenticate \
+  -H "Content-Type: application/json" \
+  -d '{"email":"maggie@example.com","password":"secret"}'
+```
+
+Use the token to access protected endpoints:
+```bash
+curl http://localhost:3000/api/placemarks \
+  -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
 ## Reflection
 
 ### Architecture Choices
 
-- Separate store implementations (mem, JSON, Mongo) behind a single `db.js`, so the data layer can be swapped without changing controllers.
-- Joi schemas kept in one file, used both to validate input and to generate the Swagger documentation.
-- The web app uses cookie authentication, while the API is secured with JWT, so each client type uses the mechanism that suits it.
+- Separate memory, JSON and MongoDB store implementations provide a consistent data-layer interface.
+- Joi schemas validate API input and contribute to the generated Swagger documentation.
+- The web application uses cookie authentication, while the API uses JWT authentication.
+- Hapi provides the server, routing, authentication, validation and static-file support.
 
 ### Trade-offs
 
-- Built the models and tests first, then the API, so the data layer was solid before anything depended on it.
+- MongoDB is the default store used by the running application because it supports persistent data.
+- The JSON and in-memory stores make the data layer easier to test and extend, but are not currently selected by the main server startup.
+- API tests run against a live local server, which makes them closer to real usage but requires MongoDB and an available port.
 
 ### Limitations
 
-- Categories, admin features, image upload and deployment are not yet implemented.
+- Categories are implemented in the data layer but are not yet exposed through the public API.
+- Admin features, image upload configuration and deployment automation are not fully documented.
+- Passwords are currently handled by the application without a dedicated password-hashing workflow.
+- The application currently starts with the MongoDB store rather than selecting the store from an environment variable.
 
 ## Reference List
 
