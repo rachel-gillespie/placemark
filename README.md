@@ -51,7 +51,6 @@ The current server starts with the MongoDB data store. JSON and in-memory stores
 ```bash
 git clone https://github.com/rachel-gillespie/placemark
 cd placemark
-```
 
 2. Install dependencies:
 
