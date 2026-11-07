@@ -1,10 +1,15 @@
 {{> menu}}
 
-<section class="section">
+<section class="section columns is-vcentered">
+  <div class="column has-text-centered">
   <div class="title">
     {{placemark.name}}
   </div>
   {{> update-placemark}}
   {{> list-birds}}
   {{> add-bird}}
+  </div>
+  <div class="column">
+    {{> placemark-image }}
+  </div>
 </section>
