@@ -121,3 +121,5 @@ npm run test
 - [Curl](https://curl.se/)
 - [Mongoose Seeder Utility](https://github.com/ermaxnet/mais-mongoose-seeder)
 - [Cloudinary](https://cloudinary.com/)
+- [Mongodb Cloud Atlas](https://www.mongodb.com/cloud/atlas)
+- [Render](https://render.com/)
