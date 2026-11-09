@@ -3,6 +3,7 @@ import { db } from "../models/db.js";
 import { UserCredentialsSpec, UserSpec, UserSpecPlus, IdSpec, UserArray, JwtAuth } from "../models/joi-schemas.js";
 import { validationError } from "./logger.js";
 import { createToken } from "./jwt-utils.js";
+import { requireAdmin } from "./authorizaton.js";
 
 export const userApi = {
   authenticate: {
@@ -33,6 +34,7 @@ export const userApi = {
     auth: {
       strategy: "jwt",
     },
+    pre: [{ method: requireAdmin }],
     handler: async function (request, h) {
       try {
         const users = await db.userStore.getAllUsers();
@@ -51,6 +53,7 @@ export const userApi = {
     auth: {
       strategy: "jwt",
     },
+    pre: [{ method: requireAdmin }],
     handler: async function (request, h) {
       try {
         const user = await db.userStore.getUserById(request.params.id);
@@ -73,10 +76,20 @@ export const userApi = {
     auth: false,
     handler: async function (request, h) {
       try {
-        const user = await db.userStore.addUser(request.payload);
+        const newUser = {
+          firstName: request.payload.firstName,
+          lastName: request.payload.lastName,
+          email: request.payload.email,
+          password: request.payload.password,
+          role: "user",
+        };
+
+        const user = await db.userStore.addUser(newUser);
+
         if (user) {
           return h.response(user).code(201);
         }
+
         return Boom.badImplementation("error creating user");
       } catch (err) {
         return Boom.serverUnavailable("Database Error");
@@ -93,6 +106,7 @@ export const userApi = {
     auth: {
       strategy: "jwt",
     },
+    pre: [{ method: requireAdmin }],
     handler: async function (request, h) {
       try {
         await db.userStore.deleteAll();

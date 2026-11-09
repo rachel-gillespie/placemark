@@ -33,11 +33,16 @@ export const dashboardController = {
       const viewData = {
         title: "Placemark Dashboard",
         user: loggedInUser,
+        userIsAdmin: loggedInUser.role === "admin",
         placemarks: placemarks,
         categories: categories,
         groups: groups,
         uncategorised: uncategorised,
       };
+
+      if (loggedInUser.role === "admin") {
+        viewData.users = await db.userStore.getAllUsersForAdmin();
+      }
       return h.view("dashboard", viewData);
     },
   },
