@@ -27,7 +27,7 @@ const __dirname = path.dirname(__filename);
 const swaggerOptions = {
   info: {
     title: "Placemark API",
-    version: "0.1",
+    version: "0.2",
   },
   securityDefinitions: {
     jwt: {
@@ -72,7 +72,7 @@ async function init() {
   });
 
   server.auth.strategy("jwt", "jwt", {
-    key: process.env.COOKIE_PASSWORD,
+    key: process.env.cookie_password,
     validate: validate,
     verifyOptions: { algorithms: ["HS256"] },
   });
