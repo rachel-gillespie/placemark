@@ -12,6 +12,19 @@ export const maggieCredentials = {
   password: "secret",
 };
 
+export const admin = {
+  firstName: "Homer",
+  lastName: "Simpson",
+  email: "admin@simpson.com",
+  password: "secret",
+  role: "admin",
+};
+
+export const adminCredentials = {
+  email: "admin@simpson.com",
+  password: "secret",
+};
+
 export const testUsers = [
   {
     firstName: "Homer",

@@ -8,7 +8,6 @@ export function createToken(user) {
   const payload = {
     id: user._id,
     email: user.email,
-    role: user.role,
   };
   const options = {
     algorithm: "HS256",

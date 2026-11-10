@@ -1,7 +1,8 @@
 import { assert } from "chai";
+import Mongoose from "mongoose";
 import { assertSubset } from "../test-utils.js";
 import { db } from "../../src/models/db.js";
-import { maggie, testUsers } from "../fixtures.js";
+import { admin, maggie, testUsers } from "../fixtures.js";
 
 suite("User Model tests", () => {
   setup(async () => {
@@ -16,6 +17,52 @@ suite("User Model tests", () => {
   test("create a user", async () => {
     const newUser = await db.userStore.addUser(maggie);
     assertSubset(maggie, newUser);
+  });
+
+  test("create a user with the default user role", async () => {
+    const newUser = await db.userStore.addUser(maggie);
+    assertSubset(maggie, newUser);
+    assert.equal(newUser.role, "user");
+  });
+
+  test("create an admin user", async () => {
+    const newAdmin = await db.userStore.addUser(admin);
+    assert.equal(newAdmin.role, "admin");
+    assert.equal(newAdmin.email, admin.email);
+  });
+
+  test("reject an invalid user role", async () => {
+    let error;
+    try {
+      await db.userStore.addUser({
+        firstName: "Invalid",
+        lastName: "Role",
+        email: "invalid-role@example.com",
+        password: "secret",
+        role: "superuser",
+      });
+    } catch (err) {
+      error = err;
+    }
+    assert.instanceOf(error, Mongoose.Error.ValidationError);
+  });
+
+  test("get all users for admin without passwords", async () => {
+    await db.userStore.addUser({
+      firstName: "Zoe",
+      lastName: "Adams",
+      email: "zoe@example.com",
+      password: "secret",
+      role: "user",
+    });
+    await db.userStore.addUser(admin);
+    const users = await db.userStore.getAllUsersForAdmin();
+    assert.equal(users.length, 5);
+    assert.equal(users[0].lastName, "Adams");
+    users.forEach((user) => {
+      assert.notProperty(user, "password");
+      assert.oneOf(user.role, ["user", "admin"]);
+    });
   });
 
   test("delete all users", async () => {

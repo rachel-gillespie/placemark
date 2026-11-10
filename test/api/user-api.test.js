@@ -1,9 +1,8 @@
 import { assert } from "chai";
+import { db } from "../../src/models/db.js";
 import { assertSubset } from "../test-utils.js";
 import { placemarkService } from "./placemark-service.js";
-import { maggieCredentials, maggie, testUsers } from "../fixtures.js";
-
-const users = new Array(testUsers.length);
+import { admin, adminCredentials, maggie, maggieCredentials, testUsers } from "../fixtures.js";
 
 suite("User API tests", () => {
   setup(async () => {
@@ -13,17 +12,86 @@ suite("User API tests", () => {
     await placemarkService.deleteAllUsers();
     for (let i = 0; i < testUsers.length; i += 1) {
       // eslint-disable-next-line no-await-in-loop
-      users[0] = await placemarkService.createUser(testUsers[i]);
+      await placemarkService.createUser(testUsers[i]);
     }
-    await placemarkService.createUser(maggie);
-    await placemarkService.authenticate(maggieCredentials);
+    await db.userStore.addUser(admin);
+    await db.userStore.authenticate(adminCredentials);
   });
   teardown(async () => {});
+  placemarkService.clearAuth();
 
   test("create a user", async () => {
     const newUser = await placemarkService.createUser(maggie);
     assertSubset(maggie, newUser);
     assert.isDefined(newUser._id);
+  });
+
+  test("new API users always have the user role", async () => {
+    const newUser = await placemarkService.createUser({
+      firstName: "Lisa",
+      lastName: "Simpson",
+      email: "lisa@simpson.com",
+      password: "secret",
+    });
+
+    assert.equal(newUser.role, "user");
+  });
+
+  test("admin can retrieve all users", async () => {
+    const users = await placemarkService.getAllUsers();
+
+    assert.equal(users.length, 4);
+    assert.isTrue(users.some((user) => user.role === "admin"));
+
+    users.forEach((user) => {
+      assert.notProperty(user, "password");
+    });
+  });
+
+  test("admin can retrieve a specific user", async () => {
+    const users = await placemarkService.getAllUsers();
+    const regularUser = users.find((user) => user.role === "user");
+
+    const returnedUser = await placemarkService.getUser(regularUser._id);
+
+    assert.equal(returnedUser._id, regularUser._id);
+    assert.equal(returnedUser.role, "user");
+    assert.notProperty(returnedUser, "password");
+  });
+
+  test("regular user cannot retrieve all users", async () => {
+    await placemarkService.authenticate(maggieCredentials);
+
+    try {
+      await placemarkService.getAllUsers();
+      assert.fail("A regular user should not access the user list");
+    } catch (error) {
+      assert.equal(error.response.status, 403);
+      assert.equal(error.response.data.message, "Administrator access required");
+    }
+  });
+
+  test("regular user cannot retrieve a specific user", async () => {
+    await placemarkService.authenticate(maggieCredentials);
+
+    try {
+      await placemarkService.getUser("123");
+      assert.fail("A regular user should not access user details");
+    } catch (error) {
+      assert.equal(error.response.status, 403);
+      assert.equal(error.response.data.message, "Administrator access required");
+    }
+  });
+
+  test("unauthenticated users cannot access users", async () => {
+    await placemarkService.clearAuth();
+
+    try {
+      await placemarkService.getAllUsers();
+      assert.fail("An unauthenticated user should not access users");
+    } catch (error) {
+      assert.equal(error.response.status, 401);
+    }
   });
 
   test("delete all users", async () => {
