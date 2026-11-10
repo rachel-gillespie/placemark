@@ -40,4 +40,9 @@ export const userJsonStore = {
     db.data.users = [];
     await db.write();
   },
+
+  async getAllUsersForAdmin() {
+    await db.read();
+    return db.data.users.select("-password").sort({ lastName: 1, firstName: 1 });
+  },
 };

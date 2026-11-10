@@ -37,5 +37,9 @@ export const userMongoStore = {
 
   async deleteAll() {
     await User.deleteMany({});
-  }
+  },
+
+  async getAllUsersForAdmin() {
+    return User.find().select("-password").sort({ lastName: 1, firstName: 1 }).lean();
+  },
 };

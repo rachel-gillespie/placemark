@@ -21,7 +21,11 @@ export const UserSpec = UserCredentialsSpec.keys({
   lastName: Joi.string().example("Simpson").required(),
 }).label("UserDetails");
 
-export const UserSpecPlus = UserSpec.keys({
+export const UserDetailsSpec = UserSpec.keys({
+  role: Joi.string().valid("user", "admin").required(),
+});
+
+export const UserSpecPlus = UserDetailsSpec.keys({
   _id: IdSpec,
   __v: Joi.number(),
 }).label("UserDetailsPlus");

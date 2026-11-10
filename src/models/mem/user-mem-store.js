@@ -33,4 +33,8 @@ export const userMemStore = {
   async deleteAll() {
     users = [];
   },
+
+  async getAllUsersForAdmin() {
+    return users.select("-password").sort({ lastName: 1, firstName: 1 });
+  },
 };
