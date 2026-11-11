@@ -50,6 +50,13 @@ export const birdJsonStore = {
     await db.write();
   },
 
+  async deleteBirdsByUserId(userid) {
+    await db.read();
+    const index = db.data.birds.findIndex((bird) => bird.placemarkid === userid);
+    if (index !== -1) db.data.birds.splice(index, 1);
+    await db.write();
+  },
+
   async deleteAllBirds() {
     db.data.birds = [];
     await db.write();

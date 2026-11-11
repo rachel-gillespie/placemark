@@ -30,6 +30,11 @@ export const placemarksMemStore = {
     placemarks.splice(index, 1);
   },
 
+  async deletePlacemarksByUserId(userid) {
+    const index = placemarks.findIndex((placemark) => placemark.userid === userid);
+    placemarks.splice(index, 1);
+  },
+
   async deleteAllPlacemarks() {
     placemarks = [];
   },

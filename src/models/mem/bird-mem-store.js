@@ -39,6 +39,11 @@ export const birdMemStore = {
     if (index !== -1) birds.splice(index, 1);
   },
 
+  async deleteBirdsByUserId(userid) {
+    const index = birds.findIndex((bird) => bird.placemarkid === userid);
+    if (index !== -1) birds.splice(index, 1);
+  },
+
   async deleteAllBirds() {
     birds = [];
   },

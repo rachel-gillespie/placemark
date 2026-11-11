@@ -10,7 +10,7 @@ export const birdMongoStore = {
   async addBird(placemarkId, bird) {
     const newBird = new Bird({
       ...bird,
-      placemarkid: placemarkId
+      placemarkid: placemarkId,
     });
     const birdObj = await newBird.save();
     return this.getBirdById(birdObj._id);
@@ -32,6 +32,14 @@ export const birdMongoStore = {
   async deleteBird(id) {
     try {
       await Bird.deleteOne({ _id: id });
+    } catch (error) {
+      console.log("bad id");
+    }
+  },
+
+  async deleteBirdsByUserId(userid) {
+    try {
+      await Bird.deleteMany({ _id: userid });
     } catch (error) {
       console.log("bad id");
     }

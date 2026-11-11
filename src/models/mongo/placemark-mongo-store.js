@@ -38,6 +38,14 @@ export const placemarkMongoStore = {
     }
   },
 
+  async deletePlacemarksByUserId(userid) {
+    try {
+      await Placemark.deleteMany({ _id: userid });
+    } catch (error) {
+      console.log("bad id");
+    }
+  },
+
   async deleteAllPlacemarks() {
     await Placemark.deleteMany({});
   },

@@ -39,6 +39,13 @@ export const placemarkJsonStore = {
     await db.write();
   },
 
+  async deletePlacemarksByUserId(userid) {
+    await db.read();
+    const index = db.data.placemarks.findIndex((placemark) => placemark.userid === userid);
+    if (index !== -1) db.data.placemarks.splice(index, 1);
+    await db.write();
+  },
+
   async deleteAllPlacemarks() {
     db.data.placemarks = [];
     await db.write();
