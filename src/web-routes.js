@@ -15,6 +15,10 @@ export const webRoutes = [
   { method: "POST", path: "/dashboard/addplacemark", config: dashboardController.addPlacemark },
   { method: "GET", path: "/dashboard/deleteplacemark/{id}", config: dashboardController.deletePlacemark },
 
+  { method: "GET", path: "/settings", config: accountsController.showSettings },
+  { method: "POST", path: "/settings", config: accountsController.updateSettings },
+  { method: "POST", path: "/settings/delete", config: accountsController.deleteAccount },
+
   { method: "GET", path: "/about", config: aboutController.index },
 
   { method: "GET", path: "/placemark/{id}", config: placemarkController.index },
