@@ -110,4 +110,13 @@ suite("User Model tests", () => {
     const allUsers = await db.userStore.getAllUsers();
     assert.equal(testUsers.length, allUsers.length);
   });
+
+  // test("updating all profile fields", async () => {
+  //   const user = await db.userStore.addUser(maggie);
+  //   const updatedUser = await db.userStore.addUser(lisa)
+  //   await db.userStore.updateUser(user, updatedUser);
+  //   const updated = await db.userStore.getUserById(user._id);
+  //   assert.equal(updated.firstName, "Wexford Wildfowl Reserve"
+  //   );
+  // });
 });

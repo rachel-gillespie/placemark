@@ -12,6 +12,13 @@ export const maggieCredentials = {
   password: "secret",
 };
 
+// export const lisa = {
+//   firstName: "Lisa",
+//   lastName: "Simpson",
+//   email: "lisa@simpson.com",
+//   password: "secret",
+// };
+
 export const admin = {
   firstName: "Homer",
   lastName: "Simpson",
