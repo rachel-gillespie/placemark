@@ -5,7 +5,11 @@ const { Schema } = Mongoose;
 const userSchema = new Schema({
   firstName: String,
   lastName: String,
-  email: String,
+  email: {
+    type: String,
+    required: true,
+    unique: true,
+  },
   password: String,
   role: {
     type: String,

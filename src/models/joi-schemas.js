@@ -36,7 +36,7 @@ export const UserSettingsSpec = Joi.object()
   .keys({
     firstName: Joi.string().trim().min(1).required(),
     lastName: Joi.string().trim().min(1).required(),
-    email: Joi.string().email().required(),
+    email: Joi.string().trim().lowercase().email().required(),
     password: Joi.string().allow("").optional(),
   })
   .label("UserSettings");
