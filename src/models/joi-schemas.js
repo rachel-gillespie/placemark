@@ -32,6 +32,15 @@ export const UserSpecPlus = UserDetailsSpec.keys({
 
 export const UserArray = Joi.array().items(UserSpecPlus).label("UserArray");
 
+export const UserSettingsSpec = Joi.object()
+  .keys({
+    firstName: Joi.string().trim().min(1).required(),
+    lastName: Joi.string().trim().min(1).required(),
+    email: Joi.string().email().required(),
+    password: Joi.string().allow("").optional(),
+  })
+  .label("UserSettings");
+
 export const BirdSpec = Joi.object()
   .keys({
     name: Joi.string().required().example("Brent Goose"),
