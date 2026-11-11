@@ -1,5 +1,5 @@
 import { db } from "../models/db.js";
-import { UserSpec, UserCredentialsSpec } from "../models/joi-schemas.js";
+import { UserSpec, UserCredentialsSpec, UserSettingsSpec } from "../models/joi-schemas.js";
 
 export const accountsController = {
   index: {
@@ -35,7 +35,7 @@ export const accountsController = {
       return h.view("login-view", { title: "Login to Placemarks" });
     },
   },
- login: {
+  login: {
     auth: false,
     validate: {
       payload: UserCredentialsSpec,
@@ -60,12 +60,64 @@ export const accountsController = {
       return h.redirect("/");
     },
   },
+  showSettings: {
+    handler: function (request, h) {
+      return h.view("settings", {
+        title: "Account settings",
+        user: request.auth.credentials,
+      });
+    },
+  },
+  updateSettings: {
+    validate: {
+      payload: UserSettingsSpec,
+      options: { abortEarly: false },
+      failAction: function (request, h, error) {
+        return h
+          .view("settings", {
+            title: "Settings error",
+            user: {
+              ...request.auth.credentials,
+              firstName: request.payload.firstName,
+              lastName: request.payload.lastName,
+              email: request.payload.email,
+            },
+            errors: error.details,
+          })
+          .takeover()
+          .code(400);
+      },
+    },
+    handler: async function (request, h) {
+      const loggedInUser = request.auth.credentials;
+      const updatedUser = {
+        firstName: request.payload.firstName,
+        lastName: request.payload.lastName,
+        email: request.payload.email,
+      };
+      if (request.payload.password) {
+        updatedUser.password = request.payload.password;
+      }
+      await db.userStore.updateUser(loggedInUser, updatedUser);
+      return h.redirect("/settings");
+    },
+  },
+  deleteAccount: {
+    handler: async function (request, h) {
+      const loggedInUser = request.auth.credentials;
+      await db.birdStore.deleteBirdsByUserId(loggedInUser._id);
+      await db.placemarkStore.deletePlacemarksByUserId(loggedInUser._id);
+      await db.userStore.deleteUserById(loggedInUser._id);
+      request.cookieAuth.clear();
+      return h.redirect("/");
+    },
+  },
 
   async validate(request, session) {
     const user = await db.userStore.getUserById(session.id);
     if (!user) {
       return { isValid: false };
     }
-    return {isValid: true, credentials: user };
+    return { isValid: true, credentials: user };
   },
 };
