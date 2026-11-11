@@ -1,0 +1,62 @@
+{{> menu active="settings"}}
+
+<section class="section">
+    <div class="column is-half is-offset-one-quarter">
+        <h1 class="title">Account settings</h1>
+
+        {{#if errors}}
+        <div class="notification is-danger">
+            <ul>
+                {{#each errors}}
+                <li>{{message}}</li>
+                {{/each}}
+            </ul>
+        </div>
+        {{/if}}
+
+        <form action="/settings" method="POST">
+            <div class="field">
+                <label class="label" for="firstName">First name</label>
+                <div class="control">
+                    <input id="firstName" class="input" type="text" name="firstName" value="{{user.firstName}}"
+                        required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label" for="lastName">Last name</label>
+                <div class="control">
+                    <input id="lastName" class="input" type="text" name="lastName" value="{{user.lastName}}" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label" for="email">Email</label>
+                <div class="control">
+                    <input id="email" class="input" type="email" name="email" value="{{user.email}}" required>
+                </div>
+            </div>
+
+            <div class="field">
+                <label class="label" for="password">New password</label>
+                <div class="control">
+                    <input id="password" class="input" type="password" name="password" autocomplete="new-password">
+                </div>
+                <p class="help">Leave blank to keep your current password.</p>
+            </div>
+
+            <button class="button is-link" type="submit">
+                Update account
+            </button>
+        </form>
+
+        <hr>
+
+        <form action="/settings/delete" method="POST"
+            onsubmit="return confirm('Are you sure you want to permanently delete your account?');">
+            <button class="button is-danger" type="submit">
+                Delete account
+            </button>
+        </form>
+    </div>
+</section>
