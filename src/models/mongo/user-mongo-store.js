@@ -42,4 +42,26 @@ export const userMongoStore = {
   async getAllUsersForAdmin() {
     return User.find().select("-password").sort({ lastName: 1, firstName: 1 }).lean();
   },
+
+  async updateUser(user, updatedUser) {
+    const userDoc = await User.findOne({ _id: user._id });
+    if (!userDoc) {
+      return null;
+    }
+    userDoc.firstName = updatedUser.firstName;
+    userDoc.lastName = updatedUser.lastName;
+    userDoc.email = updatedUser.email;
+    if (updatedUser.password) {
+      userDoc.password = updatedUser.password;
+    }
+    const existingUser = await User.findOne({
+      email: updatedUser.email,
+      _id: { $ne: user._id },
+    });
+    if (existingUser) {
+      throw new Error("Email address is already in use");
+    }
+    await userDoc.save();
+    return this.getUserById(userDoc._id);
+  },
 };

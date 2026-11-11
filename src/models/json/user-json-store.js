@@ -45,4 +45,26 @@ export const userJsonStore = {
     await db.read();
     return db.data.users.select("-password").sort({ lastName: 1, firstName: 1 });
   },
+
+  async updateUser(user, updatedUser) {
+    const userDoc = await user.findOne({ _id: user._id });
+    if (!userDoc) {
+      return null;
+    }
+    userDoc.firstName = updatedUser.firstName;
+    userDoc.lastName = updatedUser.lastName;
+    userDoc.email = updatedUser.email;
+    if (updatedUser.password) {
+      userDoc.password = updatedUser.password;
+    }
+    const existingUser = await user.findOne({
+      email: updatedUser.email,
+      _id: { $ne: user._id },
+    });
+    if (existingUser) {
+      throw new Error("Email address is already in use");
+    }
+    await userDoc.save();
+    return this.getUserById(userDoc._id);
+  }
 };
