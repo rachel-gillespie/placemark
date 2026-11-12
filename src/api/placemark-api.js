@@ -100,6 +100,12 @@ export const placemarkApi = {
         if (!placemark) {
           return Boom.notFound("No Placemark with this id");
         }
+        const user = request.auth.credentials;
+        const isOwner = String(placemark.userid) === String(user._id);
+        const isAdmin = user.role === "admin";
+        if (!isOwner && !isAdmin) {
+          return Boom.forbidden("You do not own this placemark");
+        }
         await db.placemarkStore.deletePlacemarkById(placemark._id);
         return h.response().code(204);
       } catch (err) {
@@ -116,6 +122,9 @@ export const placemarkApi = {
       strategy: "jwt",
     },
     handler: async function (request, h) {
+      if (request.auth.credentials.role !== "admin") {
+        return Boom.forbidden("Administrator access required");
+      }
       try {
         await db.placemarkStore.deleteAllPlacemarks();
         return h.response().code(204);
