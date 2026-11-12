@@ -17,6 +17,9 @@ export const placemarksMemStore = {
 
   async getPlacemarkById(id) {
     const list = placemarks.find((placemark) => placemark._id === id);
+    if (!placemarks) {
+      return null;
+    }
     list.birds = await birdMemStore.getBirdsByPlacemarkId(list._id);
     return list;
   },
@@ -31,8 +34,9 @@ export const placemarksMemStore = {
   },
 
   async deletePlacemarksByUserId(userid) {
-    const index = placemarks.findIndex((placemark) => placemark.userid === userid);
-    placemarks.splice(index, 1);
+    placemarks = placemarks.filter(
+      (placemark) => placemark.userid !== userid,
+    );
   },
 
   async deleteAllPlacemarks() {

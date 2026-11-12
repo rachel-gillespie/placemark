@@ -40,7 +40,7 @@ export const placemarkMongoStore = {
 
   async deletePlacemarksByUserId(userid) {
     try {
-      await Placemark.deleteMany({ _id: userid });
+      await Placemark.deleteMany({ userid });
     } catch (error) {
       console.log("bad id");
     }
