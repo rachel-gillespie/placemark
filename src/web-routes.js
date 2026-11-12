@@ -17,6 +17,8 @@ export const webRoutes = [
 
   { method: "GET", path: "/about", config: aboutController.index },
 
+  { method: "POST", path: "/admin/users/{id}/delete", config: accountsController.deleteUser },
+
   { method: "GET", path: "/placemark/{id}", config: placemarkController.index },
   { method: "POST", path: "/placemark/{id}/update", config: placemarkController.update },
   { method: "POST", path: "/placemark/{id}/uploadimage", config: placemarkController.uploadImage },

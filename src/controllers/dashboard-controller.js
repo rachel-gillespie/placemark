@@ -41,7 +41,10 @@ export const dashboardController = {
       };
 
       if (loggedInUser.role === "admin") {
-        viewData.users = await db.userStore.getAllUsersForAdmin();
+        viewData.users = (await db.userStore.getAllUsersForAdmin()).map((user) => ({
+          ...user,
+          canDelete: String(user._id) !== String(loggedInUser._id),
+        }));
       }
       return h.view("dashboard", viewData);
     },

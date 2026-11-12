@@ -102,6 +102,27 @@ export const userApi = {
     response: { schema: UserSpecPlus, failAction: validationError },
   },
 
+  deleteOne: {
+    auth: {
+      strategy: "jwt",
+    },
+    pre: [{ method: requireAdmin }],
+    handler: async function (request, h) {
+      const user = await db.userStore.getUserById(request.params.id);
+      if (!user) {
+        return Boom.notFound("No User with this id");
+      }
+      await db.birdStore.deleteBirdsByUserId(user._id);
+      await db.placemarkStore.deletePlacemarksByUserId(user._id);
+      await db.userStore.deleteUserById(user._id);
+      return h.response().code(204);
+    },
+    tags: ["api"],
+    description: "Delete a specific user",
+    notes: "Administrator-only user deletion",
+    validate: { params: { id: IdSpec }, failAction: validationError },
+  },
+
   deleteAll: {
     auth: {
       strategy: "jwt",

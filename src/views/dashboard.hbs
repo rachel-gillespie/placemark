@@ -1,43 +1,53 @@
 {{> menu active="dashboard"}}
 
 {{#if userIsAdmin}}
-  <section class="section">
-    <h2 class="title is-4">Users</h2>
+<section class="section">
+  <h2 class="title is-4">Users</h2>
 
-    <table class="table is-fullwidth is-striped">
-      <thead>
-        <tr>
-          <th>First name</th>
-          <th>Last name</th>
-          <th>Email</th>
-          <th>Role</th>
-        </tr>
-      </thead>
-      <tbody>
-        {{#each users}}
-          <tr>
-            <td>{{firstName}}</td>
-            <td>{{lastName}}</td>
-            <td>{{email}}</td>
-            <td>{{role}}</td>
-          </tr>
-        {{/each}}
-      </tbody>
-    </table>
-  </section>
+  <table class="table is-fullwidth is-striped">
+    <thead>
+      <tr>
+        <th>First name</th>
+        <th>Last name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each users}}
+      <tr>
+        <td>{{firstName}}</td>
+        <td>{{lastName}}</td>
+        <td>{{email}}</td>
+        <td>{{role}}</td>
+        <td>
+          {{#if canDelete}}
+          <form action="/admin/users/{{_id}}/delete" method="POST">
+            <button class="button is-danger is-small" type="submit">
+              Remove
+            </button>
+          </form>
+          {{/if}}
+        </td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</section>
 {{/if}}
 
 <section class="section">
-{{#each groups}}
+  {{#each groups}}
   <h2 class="title is-5">{{title}}</h2>
   {{> list-placemarks placemarks=placemarks}}
-{{/each}}
+  {{/each}}
 
-{{#if uncategorised.length}}
+  {{#if uncategorised.length}}
   <h2 class="title is-5">Uncategorised</h2>
   {{> list-placemarks placemarks=uncategorised}}
-{{/if}}
+  {{/if}}
 
   {{> add-placemark}}
-  
+
 </section>
