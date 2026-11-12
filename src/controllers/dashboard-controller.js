@@ -39,12 +39,29 @@ export const dashboardController = {
         groups: groups,
         uncategorised: uncategorised,
       };
-
       if (loggedInUser.role === "admin") {
-        viewData.users = (await db.userStore.getAllUsersForAdmin()).map((user) => ({
+        const users = await db.userStore.getAllUsersForAdmin();
+        const allPlacemarks = await db.placemarkStore.getAllPlacemarks();
+        const allCategories = await db.categoryStore.getAllCategories();
+        const allBirds = await db.birdStore.getAllBirds();
+        const categoryCounts = allCategories.map((category) => ({
+          title: category.title,
+          count: allPlacemarks.filter((placemark) => String(placemark.categoryid) === String(category._id)).length,
+        }));
+        const uncategorisedCount = allPlacemarks.filter((placemark) => !allCategories.some((category) => String(category._id) === String(placemark.categoryid))).length;
+        viewData.users = users.map((user) => ({
           ...user,
           canDelete: String(user._id) !== String(loggedInUser._id),
         }));
+        viewData.analytics = {
+          totalUsers: users.length,
+          totalAdmins: users.filter((user) => user.role === "admin").length,
+          totalPlacemarks: allPlacemarks.length,
+          totalCategories: allCategories.length,
+          totalBirds: allBirds.length,
+          categoryCounts,
+          uncategorisedCount,
+        };
       }
       return h.view("dashboard", viewData);
     },
