@@ -58,6 +58,7 @@ export const placemarkJsonStore = {
     placemark.lat = updatedPlacemark.lat;
     placemark.lng = updatedPlacemark.lng;
     placemark.categoryid = updatedPlacemark.categoryid;
+    placemark.img = updatedPlacemark.img;
     await db.write();
   },
 };

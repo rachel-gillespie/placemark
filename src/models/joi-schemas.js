@@ -76,6 +76,7 @@ export const PlacemarkSpec = Joi.object()
     desc: Joi.string().optional().example("Tidal flats good for waders at low tide."),
     lat: Joi.number().required().example(53.57),
     lng: Joi.number().required().example(-7.98),
+    img: Joi.string().uri().allow("").optional(),
     userid: IdSpec,
     categoryid: IdSpec,
     birds: BirdArraySpec,
