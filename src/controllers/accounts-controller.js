@@ -112,6 +112,25 @@ export const accountsController = {
       return h.redirect("/");
     },
   },
+  deleteUser: {
+    handler: async function (request, h) {
+      const loggedInUser = request.auth.credentials;
+      if (loggedInUser.role !== "admin") {
+        return h.response("Forbidden").code(403);
+      }
+      const user = await db.userStore.getUserById(request.params.id);
+      if (!user) {
+        return h.response("User not found").code(404);
+      }
+      if (String(user._id) === String(loggedInUser._id)) {
+        return h.response("You cannot delete your own admin account").code(400);
+      }
+      await db.birdStore.deleteBirdsByUserId(user._id);
+      await db.placemarkStore.deletePlacemarksByUserId(user._id);
+      await db.userStore.deleteUserById(user._id);
+      return h.redirect("/dashboard");
+    },
+  },
 
   async validate(request, session) {
     const user = await db.userStore.getUserById(session.id);

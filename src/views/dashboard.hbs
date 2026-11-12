@@ -1,43 +1,110 @@
 {{> menu active="dashboard"}}
 
 {{#if userIsAdmin}}
+<section class="section">
   <section class="section">
-    <h2 class="title is-4">Users</h2>
+    <h2 class="title is-4">Analytics</h2>
 
-    <table class="table is-fullwidth is-striped">
+    <div class="columns is-multiline">
+      <div class="column is-one-quarter">
+        <div class="box">
+          <p class="heading">Users</p>
+          <p class="title">{{analytics.totalUsers}}</p>
+        </div>
+      </div>
+
+      <div class="column is-one-quarter">
+        <div class="box">
+          <p class="heading">Administrators</p>
+          <p class="title">{{analytics.totalAdmins}}</p>
+        </div>
+      </div>
+
+      <div class="column is-one-quarter">
+        <div class="box">
+          <p class="heading">Placemarks</p>
+          <p class="title">{{analytics.totalPlacemarks}}</p>
+        </div>
+      </div>
+
+      <div class="column is-one-quarter">
+        <div class="box">
+          <p class="heading">Birds</p>
+          <p class="title">{{analytics.totalBirds}}</p>
+        </div>
+      </div>
+    </div>
+
+    <h3 class="title is-5">Placemarks by category</h3>
+
+    <table class="table is-fullwidth">
       <thead>
         <tr>
-          <th>First name</th>
-          <th>Last name</th>
-          <th>Email</th>
-          <th>Role</th>
+          <th>Category</th>
+          <th>Number of placemarks</th>
         </tr>
       </thead>
       <tbody>
-        {{#each users}}
-          <tr>
-            <td>{{firstName}}</td>
-            <td>{{lastName}}</td>
-            <td>{{email}}</td>
-            <td>{{role}}</td>
-          </tr>
+        {{#each analytics.categoryCounts}}
+        <tr>
+          <td>{{title}}</td>
+          <td>{{count}}</td>
+        </tr>
         {{/each}}
+        <tr>
+          <td>Uncategorised</td>
+          <td>{{analytics.uncategorisedCount}}</td>
+        </tr>
       </tbody>
     </table>
   </section>
+
+  <h2 class="title is-4">Users</h2>
+
+  <table class="table is-fullwidth is-striped">
+    <thead>
+      <tr>
+        <th>First name</th>
+        <th>Last name</th>
+        <th>Email</th>
+        <th>Role</th>
+        <th>Actions</th>
+      </tr>
+    </thead>
+    <tbody>
+      {{#each users}}
+      <tr>
+        <td>{{firstName}}</td>
+        <td>{{lastName}}</td>
+        <td>{{email}}</td>
+        <td>{{role}}</td>
+        <td>
+          {{#if canDelete}}
+          <form action="/admin/users/{{_id}}/delete" method="POST">
+            <button class="button is-danger is-small" type="submit">
+              Remove
+            </button>
+          </form>
+          {{/if}}
+        </td>
+      </tr>
+      {{/each}}
+    </tbody>
+  </table>
+</section>
 {{/if}}
 
 <section class="section">
-{{#each groups}}
+  {{#each groups}}
   <h2 class="title is-5">{{title}}</h2>
   {{> list-placemarks placemarks=placemarks}}
-{{/each}}
+  {{/each}}
 
-{{#if uncategorised.length}}
+  {{#if uncategorised.length}}
   <h2 class="title is-5">Uncategorised</h2>
   {{> list-placemarks placemarks=uncategorised}}
-{{/if}}
+  {{/if}}
 
   {{> add-placemark}}
-  
+
 </section>
