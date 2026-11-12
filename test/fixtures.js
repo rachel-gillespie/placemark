@@ -12,12 +12,12 @@ export const maggieCredentials = {
   password: "secret",
 };
 
-// export const lisa = {
-//   firstName: "Lisa",
-//   lastName: "Simpson",
-//   email: "lisa@simpson.com",
-//   password: "secret",
-// };
+export const maggieUpdate = {
+  firstName: "Lisa",
+  lastName: "Simpson",
+  email: "lisa@simpson.com",
+  password: "secret1",
+};
 
 export const admin = {
   firstName: "Homer",
@@ -97,6 +97,13 @@ export const saltee = {
   lat: 52.12,
   lng: -6.6,
 };
+
+// export const salteeUpdate = {
+//   name: "Saltee Islands",
+//   desc: "Seabird colonies, best in summer.",
+//   lat: 52.12,
+//   lng: -6.6,
+// };
 
 export const wexford = {
   name: "Wexford Wildfowl Reserve",

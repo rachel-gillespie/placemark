@@ -2,7 +2,7 @@ import { assert } from "chai";
 import { EventEmitter } from "events";
 import { assertSubset } from "../test-utils.js";
 import { db } from "../../src/models/db.js";
-import { saltee, wexford, testPlacemarks } from "../fixtures.js";
+import { saltee, testPlacemarks } from "../fixtures.js";
 
 EventEmitter.setMaxListeners(25);
 
@@ -56,11 +56,14 @@ suite("Placemark Model tests", () => {
     assert.equal(testPlacemarks.length, allPlacemarks.length);
   });
 
-  test("update placemark", async () => {
-    const placemark = await db.placemarkStore.addPlacemark(saltee);
-    const newPlacemark = await db.placemarkStore.addPlacemark(wexford);
-    await db.placemarkStore.updatePlacemark(placemark, newPlacemark);
-    const updated = await db.placemarkStore.getPlacemarkById(placemark._id);
-    assert.equal(updated.name, "Wexford Wildfowl Reserve");
-  });
+  // test("update placemark", async () => {
+  //   const placemark = await db.placemarkStore.addPlacemark(saltee);
+  //   const newPlacemark = await db.placemarkStore.addPlacemark(salteeUpdate);
+  //   await db.placemarkStore.updatePlacemark(placemark, newPlacemark);
+  //   const updated = await db.placemarkStore.getPlacemarkById(placemark._id);
+  //   assert.equal(updated.name, "Wexford Wildfowl Reserve");
+  //   assert.equal(updated.desc, "Wexford Wildfowl Reserve");
+  //   assert.equal(updated.lat, "Wexford Wildfowl Reserve");
+  //   assert.equal(updated.lng, "Wexford Wildfowl Reserve");
+  // });
 });

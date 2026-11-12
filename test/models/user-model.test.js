@@ -2,7 +2,7 @@ import { assert } from "chai";
 import Mongoose from "mongoose";
 import { assertSubset } from "../test-utils.js";
 import { db } from "../../src/models/db.js";
-import { admin, maggie, testUsers } from "../fixtures.js";
+import { admin, maggie, maggieUpdate, testUsers } from "../fixtures.js";
 
 suite("User Model tests", () => {
   setup(async () => {
@@ -111,12 +111,56 @@ suite("User Model tests", () => {
     assert.equal(testUsers.length, allUsers.length);
   });
 
-  // test("updating all profile fields", async () => {
-  //   const user = await db.userStore.addUser(maggie);
-  //   const updatedUser = await db.userStore.addUser(lisa)
-  //   await db.userStore.updateUser(user, updatedUser);
-  //   const updated = await db.userStore.getUserById(user._id);
-  //   assert.equal(updated.firstName, "Wexford Wildfowl Reserve"
-  //   );
-  // });
+  test("updating all profile fields", async () => {
+    const user = await db.userStore.addUser(maggie);
+    await db.userStore.updateUser(user, maggieUpdate);
+    const updated = await db.userStore.getUserById(user._id);
+    assert.equal(updated.firstName, "Lisa");
+    assert.equal(updated.lastName, "Simpson");
+    assert.equal(updated.email, "lisa@simpson.com");
+    assert.equal(updated.password, "secret1");
+  });
+
+  test("updating without changing the password", async () => {
+    const user = await db.userStore.addUser(maggie);
+    const profileUpdate = {
+      firstName: "Lisa",
+      lastName: "Simpson",
+      email: "lisa@simpson.com",
+    };
+    const updated = await db.userStore.updateUser(user, profileUpdate);
+    assert.equal(updated.password, "secret");
+  });
+
+  test("updating a missing user", async () => {
+    const missingUser = {
+      _id: "507f1f77bcf86cd799439011",
+    };
+    const result = await db.userStore.updateUser(missingUser, maggieUpdate);
+    assert.isNull(result);
+  });
+
+  test("duplicate email", async () => {
+    const firstUser = await db.userStore.addUser(maggie);
+    const secondUser = await db.userStore.addUser({
+      ...maggieUpdate,
+      email: "another@example.com",
+    });
+    try {
+      await db.userStore.updateUser(firstUser, {
+        ...maggieUpdate,
+        email: secondUser.email,
+      });
+      assert.fail("Duplicate email should be rejected");
+    } catch (error) {
+      assert.equal(error.message, "Email address is already in use");
+    }
+  });
+
+  test("deleting an account", async () => {
+    const user = await db.userStore.addUser(maggie);
+    await db.userStore.deleteUserById(user._id);
+    const deletedUser = await db.userStore.getUserById(user._id);
+    assert.isNull(deletedUser);
+  });
 });
