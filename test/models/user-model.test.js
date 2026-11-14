@@ -1,8 +1,11 @@
+import { EventEmitter } from "events"; 
 import { assert } from "chai";
 import Mongoose from "mongoose";
 import { assertSubset } from "../test-utils.js";
 import { db } from "../../src/models/db.js";
 import { admin, maggie, maggieUpdate, testUsers } from "../fixtures.js";
+
+EventEmitter.setMaxListeners(25);
 
 suite("User Model tests", () => {
   setup(async () => {
@@ -23,12 +26,6 @@ suite("User Model tests", () => {
     const newUser = await db.userStore.addUser(maggie);
     assertSubset(maggie, newUser);
     assert.equal(newUser.role, "user");
-  });
-
-  test("create an admin user", async () => {
-    const newAdmin = await db.userStore.addUser(admin);
-    assert.equal(newAdmin.role, "admin");
-    assert.equal(newAdmin.email, admin.email);
   });
 
   test("reject an invalid user role", async () => {

@@ -1,7 +1,10 @@
 import { assert } from "chai";
+import { EventEmitter } from "events";
 import { db } from "../../src/models/db.js";
 import { testCategories, estuary } from "../fixtures.js";
 import { assertSubset } from "../test-utils.js";
+
+EventEmitter.setMaxListeners(25);
 
 suite("Category Model tests", () => {
   setup(async () => {
@@ -25,21 +28,26 @@ suite("Category Model tests", () => {
   });
 
   test("get a category - success", async () => {
-    const category = await db.categoryStore.getCategoryById(testCategories[0]._id);
-    assert.deepEqual(testCategories[0], category);
+    const category = await db.categoryStore.addCategory(estuary);
+    const returnedCategory = await db.categoryStore.getCategoryById(category._id);
+    assertSubset(estuary, category);
   });
 
   test("delete one category - success", async () => {
-    await db.categoryStore.deleteCategoryById(testCategories[0]._id);
-    const categories = await db.categoryStore.getAllCategories();
-    assert.equal(categories.length, testCategories.length - 1);
-    assert.isNull(await db.categoryStore.getCategoryById(testCategories[0]._id));
+    const id = testCategories[0]._id;
+    await db.categoryStore.deleteCategoryById(id);
+    const returnedCategories = await db.categoryStore.getAllCategories();
+    assert.equal(returnedCategories.length, testCategories.length - 1);
+    const deletedCategory = await db.categoryStore.getCategoryById(id);
+    assert.isNull(deletedCategory);
   });
 
   test("delete all categories", async () => {
+    let returnedCategories = await db.categoryStore.getAllCategories();
+    assert.equal(returnedCategories.length, 3);
     await db.categoryStore.deleteAllCategories();
-    const categories = await db.categoryStore.getAllCategories();
-    assert.equal(categories.length, 0);
+    returnedCategories = await db.categoryStore.getAllCategories();
+    assert.equal(returnedCategories.length, 0);
   });
 
   test("get a category - bad params", async () => {

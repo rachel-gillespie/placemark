@@ -1,7 +1,10 @@
+import { EventEmitter } from "events";
 import { assert } from "chai";
 import { db } from "../../src/models/db.js";
-import { testPlacemarks, testBirds, curlew, saltee, wexford, testUsers } from "../fixtures.js";
+import { testBirds, curlew, saltee, wexford } from "../fixtures.js";
 import { assertSubset } from "../test-utils.js";
+
+EventEmitter.setMaxListeners(25);
 
 suite("Bird Model tests", () => {
   let salteeList = null;

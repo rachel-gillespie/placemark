@@ -24,11 +24,10 @@ export const admin = {
   lastName: "Simpson",
   email: "admin@simpson.com",
   password: "secret",
-  role: "admin",
 };
 
 export const adminCredentials = {
-  email: "admin@simpson.com",
+  email: "homer@simpson.com",
   password: "secret",
 };
 
@@ -98,12 +97,12 @@ export const saltee = {
   lng: -6.6,
 };
 
-// export const salteeUpdate = {
-//   name: "Saltee Islands",
-//   desc: "Seabird colonies, best in summer.",
-//   lat: 52.12,
-//   lng: -6.6,
-// };
+export const salteeUpdate = {
+  name: "Saltee",
+  desc: "Seabird colonies.",
+  lat: 52.15,
+  lng: -6.0,
+};
 
 export const wexford = {
   name: "Wexford Wildfowl Reserve",

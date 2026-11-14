@@ -2,7 +2,15 @@ import { assert } from "chai";
 import { EventEmitter } from "events";
 import { assertSubset } from "../test-utils.js";
 import { db } from "../../src/models/db.js";
-import { saltee, testPlacemarks } from "../fixtures.js";
+import { saltee, testPlacemarks, salteeUpdate } from "../fixtures.js";
+
+// getUserPlacemarks(userid)
+// Updating every field, not just name
+// Preserving the image field during updates
+// Category assignment
+// Deleting placemarks belonging to a user
+// Empty results for a user with no placemarks
+// Invalid/missing required data
 
 EventEmitter.setMaxListeners(25);
 
@@ -56,14 +64,14 @@ suite("Placemark Model tests", () => {
     assert.equal(testPlacemarks.length, allPlacemarks.length);
   });
 
-  // test("update placemark", async () => {
-  //   const placemark = await db.placemarkStore.addPlacemark(saltee);
-  //   const newPlacemark = await db.placemarkStore.addPlacemark(salteeUpdate);
-  //   await db.placemarkStore.updatePlacemark(placemark, newPlacemark);
-  //   const updated = await db.placemarkStore.getPlacemarkById(placemark._id);
-  //   assert.equal(updated.name, "Wexford Wildfowl Reserve");
-  //   assert.equal(updated.desc, "Wexford Wildfowl Reserve");
-  //   assert.equal(updated.lat, "Wexford Wildfowl Reserve");
-  //   assert.equal(updated.lng, "Wexford Wildfowl Reserve");
-  // });
+  test("update placemark", async () => {
+    const placemark = await db.placemarkStore.addPlacemark(saltee);
+    const newPlacemark = await db.placemarkStore.addPlacemark(salteeUpdate);
+    await db.placemarkStore.updatePlacemark(placemark, newPlacemark);
+    const updated = await db.placemarkStore.getPlacemarkById(placemark._id);
+    assert.equal(updated.name, "Saltee");
+    assert.equal(updated.desc, "Seabird colonies.");
+    assert.equal(updated.lat, 52.15);
+    assert.equal(updated.lng, -6.0);
+  });
 });
