@@ -1,4 +1,4 @@
-# PlaceMark 0.2.0
+# PlaceMark 1.0
 
 ## The concept
 
@@ -21,6 +21,16 @@ A directory of birdwatching locations in Ireland, where each placemark is a site
 - JWT-secured API endpoints
 - Switchable data stores: in-memory, JSON and MongoDB
 - Joi validation and Mocha model tests
+- Cookie-based web authentication with login, logout and registration
+- Account settings for updating user details and passwords
+- Self-service account deletion, including associated placemarks and birds
+- Create, edit, view and delete personal placemarks
+- Group placemarks by category
+- Add and remove birds from placemarks
+- Placemark image uploads using Cloudinary
+- Administrator dashboard with user and content analytics
+- Administrator-only user and category management
+- Validation error handling for web forms and API requests
 
 ## Tech Stack
 
@@ -33,11 +43,29 @@ A directory of birdwatching locations in Ireland, where each placemark is a site
 | Testing  | Mocha, Chai                                                      |
 | Tools    | Git, GitHub, VS Code, ESLint, Prettier, Postman                  |
 
+## Live Deployment
+
+The application is deployed on Render:
+
+- Application: `https://rachel-gillespie-placemark.onrender.com`
+- API documentation: `https://rachel-gillespie-placemark.onrender.com/documentation`
+
+The deployed application uses MongoDB for persistence.
+
+The application requires the following Render environment variables:
+
+- `db`
+- `cookie_name`
+- `cookie_password`
+- `cloudinary_name`
+- `cloudinary_key`
+- `cloudinary_secret`
+
 ## Setup Instructions
 
 ### Prerequisites
 
-- Node.js 20, 21, 22 or 23
+- Node.js 20, 21, 22 or 23 (`>=20 <24`)
 - MongoDB running locally or a MongoDB Atlas connection
 - A browser
 - Git
@@ -61,11 +89,14 @@ npm install --force
 
 3. Create a .env file in the project root. Add your MongoDB connection and authentication settings:
 
-```bash
+```env
 db=mongodb://localhost:27017/placemark
-COOKIE_NAME=placemark
-COOKIE_PASSWORD=replace-with-a-random-string-of-at-least-32-characters
-DOTENV_CONFIG_QUIET=true
+cookie_name=placemark
+cookie_password=replace-with-a-random-string-of-at-least-32-characters
+cloudinary_name=your-cloudinary-cloud-name
+cloudinary_key=your-cloudinary-api-key
+cloudinary_secret=your-cloudinary-api-secret
+dotenv_config_quiet=true
 ```
 
 ## How to Run
@@ -77,6 +108,7 @@ npm run dev
 ```
 
 Alternatively, start it without file watching:
+
 ```bash
 npm start
 ```
@@ -89,21 +121,29 @@ Then visit:
 Running Tests:
 
 Run the complete test suite:
+
 ```bash
 npm test
 ```
+
 Run model tests only:
+
 ```bash
 npm run testmodels
 ```
+
 Run API tests only:
+
 ```bash
 npm run testapi
 ```
+
 The API tests expect the application to be running at http://localhost:3000 and require a working MongoDB connection.
 
-Example API Workflow
+## Example API Workflow
+
 Create a user:
+
 ```bash
 curl -X POST http://localhost:3000/api/users \
   -H "Content-Type: application/json" \
@@ -111,6 +151,7 @@ curl -X POST http://localhost:3000/api/users \
 ```
 
 Authenticate and copy the returned token:
+
 ```bash
 curl -X POST http://localhost:3000/api/users/authenticate \
   -H "Content-Type: application/json" \
@@ -118,8 +159,71 @@ curl -X POST http://localhost:3000/api/users/authenticate \
 ```
 
 Use the token to access protected endpoints:
+
 ```bash
 curl http://localhost:3000/api/placemarks \
+  -H "Authorization: Bearer YOUR_TOKEN"
+```
+
+## Web Application
+
+After logging in, users can:
+
+- View their dashboard
+- Add placemarks with a name, description, coordinates and category
+- Edit and delete their placemarks
+- Upload PNG or JPEG images
+- Add and remove birds from placemarks
+- Update account details or password
+- Delete their account
+
+Administrators additionally receive dashboard analytics and can delete users and manage categories.
+
+## Authentication
+
+The web application uses an authenticated session cookie. API clients authenticate with
+`POST /api/users/authenticate` and send the returned JWT in the `Authorization` header.
+Administrator-only API routes require a JWT belonging to an administrator account.
+
+## API
+
+| Method | Endpoint                     | Purpose                                  | Auth        |
+| ------ | ---------------------------- | ---------------------------------------- | ----------- |
+| POST   | `/api/users`                 | Create a user                            | None        |
+| POST   | `/api/users/authenticate`    | Authenticate a user and receive a JWT    | None        |
+| GET    | `/api/users`                 | List all users                           | Admin       |
+| GET    | `/api/users/{id}`            | View a specific user                     | Admin       |
+| DELETE | `/api/users/{id}`            | Delete a user                            | Admin       |
+| DELETE | `/api/users`                 | Delete all users                         | Admin       |
+| GET    | `/api/categories`            | List categories                          | JWT         |
+| POST   | `/api/categories`            | Create a category                        | Admin       |
+| DELETE | `/api/categories/{id}`       | Delete a category                        | Admin       |
+| GET    | `/api/placemarks`            | List all placemarks                      | JWT         |
+| GET    | `/api/placemarks/{id}`       | View a placemark                         | JWT         |
+| POST   | `/api/placemarks`            | Create a placemark                       | JWT         |
+| GET    | `/api/placemarks/user`       | List the authenticated user’s placemarks | JWT         |
+| DELETE | `/api/placemarks/{id}`       | Delete a placemark                       | Owner/Admin |
+| DELETE | `/api/placemarks`            | Delete all placemarks                    | Admin       |
+| GET    | `/api/birds`                 | List all birds                           | JWT         |
+| GET    | `/api/birds/{id}`            | View a bird                              | JWT         |
+| POST   | `/api/placemarks/{id}/birds` | Create a bird for a placemark            | JWT         |
+| DELETE | `/api/birds/{id}`            | Delete a bird                            | JWT         |
+| DELETE | `/api/birds`                 | Delete all birds                         | JWT         |
+
+Note: The implementation currently permits any authenticated JWT user to delete birds and all birds; these endpoints are not restricted to admins.
+
+### Authentication example
+
+```bash
+curl -X POST https://rachel-gillespie-placemark.onrender.com/api/users/authenticate \
+  -H "Content-Type: application/json" \
+  -d '{"email":"demo@example.com","password":"secret"}'
+```
+
+### Authenticated request example
+
+```bash
+curl https://rachel-gillespie-placemark.onrender.com/api/placemarks \
   -H "Authorization: Bearer YOUR_TOKEN"
 ```
 
@@ -140,10 +244,10 @@ curl http://localhost:3000/api/placemarks \
 
 ### Limitations
 
-- Categories are implemented in the data layer but are not yet exposed through the public API.
-- Admin features, image upload configuration and deployment automation are not fully documented.
-- Passwords are currently handled by the application without a dedicated password-hashing workflow.
-- The application currently starts with the MongoDB store rather than selecting the store from an environment variable.
+- The application currently starts with the MongoDB store; the JSON and in-memory stores are available for development and testing but are not selected through an environment variable.
+- Passwords are currently stored and compared by the application without a dedicated password-hashing workflow.
+- Image uploads require valid Cloudinary credentials.
+- API tests require a running application, MongoDB connection and available port.
 
 ## Reference List
 

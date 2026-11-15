@@ -27,7 +27,7 @@ const __dirname = path.dirname(__filename);
 const swaggerOptions = {
   info: {
     title: "Placemark API",
-    version: "0.2",
+    version: "1.0",
   },
   securityDefinitions: {
     jwt: {
