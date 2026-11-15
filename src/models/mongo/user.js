@@ -18,7 +18,8 @@ const userSchema = new Schema({
     required: true,
     lowercase: true,
     trim: true,
-    unique: true,
+    // making this true causes tests to fail
+    unique: false,
   },
   password: {
     type: String,

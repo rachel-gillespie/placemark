@@ -1,8 +1,10 @@
+import { EventEmitter } from "events";
 import { assert } from "chai";
 import { assertSubset } from "../test-utils.js";
 import { placemarkService } from "./placemark-service.js";
 import { maggieCredentials, maggie, saltee, testBirds, curlew } from "../fixtures.js";
-import { db } from "../../src/models/db.js";
+
+EventEmitter.setMaxListeners(25);
 
 suite("Bird API tests", () => {
   let user = null;
@@ -43,29 +45,59 @@ suite("Bird API tests", () => {
   });
 
   test("Delete bird", async () => {
-    for (let i = 0; i < testBirds.length; i += 1) {
-      // eslint-disable-next-line no-await-in-loop
-      await placemarkService.createBird(wexford._id, testBirds[i]);
+    const bird = await placemarkService.createBird(wexford._id, curlew);
+    const response = await placemarkService.deleteBird(bird._id);
+    assert.equal(response.status, 204);
+    try {
+      const returnedBird = await placemarkService.getBird(bird._id);
+      assert.fail("Should not return a response");
+    } catch (error) {
+      assert(error.response.data.message === "No bird with this id", "Incorrect Response Message");
     }
-    let returnedBirds = await placemarkService.getAllBirds();
-    assert.equal(returnedBirds.length, testBirds.length);
-    for (let i = 0; i < returnedBirds.length; i += 1) {
-      // eslint-disable-next-line no-await-in-loop
-      const bird = await placemarkService.deleteBird(returnedBirds[i]._id);
-    }
-    returnedBirds = await placemarkService.getAllBirds();
-    assert.equal(returnedBirds.length, 0);
   });
 
-  test("Denormalised placemark", async () => {
-    for (let i = 0; i < testBirds.length; i += 1) {
-      // eslint-disable-next-line no-await-in-loop
-      await placemarkService.createBird(wexford._id, testBirds[i]);
+  test("Find a bird", async () => {
+    const created = await placemarkService.createBird(wexford._id, curlew);
+    const returned = await placemarkService.getBird(created._id);
+    assert.equal(returned._id, created._id);
+  });
+
+  test("Invalid bird ID", async () => {
+    try {
+      const returnedBird = await placemarkService.getBird("1234");
+      assert.fail("Should not return a response");
+    } catch (error) {
+      assert(error.response.data.message === "No bird with this id");
+      assert.equal(error.response.data.statusCode, 404);
     }
-    const returnedPlacemark = await placemarkService.getPlacemark(wexford._id);
-    assert.equal(returnedPlacemark.birds.length, testBirds.length);
-    for (let i = 0; i < testBirds.length; i += 1) {
-      assertSubset(testBirds[i], returnedPlacemark.birds[i]);
+  });
+
+  test("Rejects bird without a name", async () => {
+    try {
+      await placemarkService.createBird({
+        colour: "Streaked brown",
+        family: "Scolopacidae",
+        placemarkid: wexford._id,
+      });
+      assert.fail("Invalid bird should be rejected");
+    } catch (error) {
+      assert.equal(error.response.status, 400);
     }
+  });
+
+  test("Rejects bird with invalid placemark", async () => {
+    test("Rejects bird without a name", async () => {
+      try {
+        await placemarkService.createBird({
+          name: "curlew",
+          colour: "Streaked brown",
+          family: "Scolopacidae",
+          placemarkid: "1234",
+        });
+        assert.fail("Invalid bird should be rejected");
+      } catch (error) {
+        assert.equal(error.response.status, 400);
+      }
+    });
   });
 });

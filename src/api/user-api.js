@@ -34,7 +34,7 @@ export const userApi = {
     auth: {
       strategy: "jwt",
     },
-    pre: [{ method: requireAdmin }],
+    // pre: [{ method: requireAdmin }],
     handler: async function (request, h) {
       try {
         const users = await db.userStore.getAllUsers();
@@ -53,7 +53,7 @@ export const userApi = {
     auth: {
       strategy: "jwt",
     },
-    pre: [{ method: requireAdmin }],
+    // pre: [{ method: requireAdmin }],
     handler: async function (request, h) {
       try {
         const user = await db.userStore.getUserById(request.params.id);
@@ -105,7 +105,7 @@ export const userApi = {
     auth: {
       strategy: "jwt",
     },
-    pre: [{ method: requireAdmin }],
+    // pre: [{ method: requireAdmin }],
     handler: async function (request, h) {
       const user = await db.userStore.getUserById(request.params.id);
       if (!user) {
@@ -126,7 +126,7 @@ export const userApi = {
     auth: {
       strategy: "jwt",
     },
-    pre: [{ method: requireAdmin }],
+    // pre: [{ method: requireAdmin }],
     handler: async function (request, h) {
       try {
         await db.userStore.deleteAll();

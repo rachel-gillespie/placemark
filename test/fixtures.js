@@ -22,7 +22,7 @@ export const maggieUpdate = {
 export const admin = {
   firstName: "Homer",
   lastName: "Simpson",
-  email: "admin@simpson.com",
+  email: "homer@simpson.com",
   password: "secret",
 };
 
