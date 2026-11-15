@@ -11,13 +11,15 @@ export const categoryApi = {
     },
     handler: async function () {
       try {
-        return await db.categoryStore.getAllCategories();
-      } catch (error) {
+        const categories = await db.categoryStore.getAllCategories();
+        return categories;
+      } catch (err) {
         return Boom.serverUnavailable("Database Error");
       }
     },
     tags: ["api"],
     description: "Get all categories",
+    notes: "Returns all categories",
     response: { schema: CategoryArraySpec, failAction: validationError },
   },
 
@@ -46,14 +48,16 @@ export const categoryApi = {
     },
     pre: [{ method: requireAdmin }],
     handler: async function (request, h) {
-      const category = await db.categoryStore.getCategoryById(request.params.id);
-
-      if (!category) {
-        return Boom.notFound("No Category with this id");
+      try {
+        const category = await db.categoryStore.getCategoryById(request.params.id);
+        if (!category) {
+          return Boom.notFound("No Category with this id");
+        }
+        await db.categoryStore.deleteCategoryById(category._id);
+        return h.response().code(204);
+      } catch (err) {
+        return Boom.serverUnavailable("No Category with this id");
       }
-
-      await db.categoryStore.deleteCategoryById(category._id);
-      return h.response().code(204);
     },
     tags: ["api"],
     description: "Delete a category",

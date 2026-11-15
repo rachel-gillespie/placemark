@@ -24,7 +24,7 @@ export const userApi = {
       }
     },
     tags: ["api"],
-    description: "Authenticate  a User",
+    description: "Authenticate a User",
     notes: "If user has valid email/password, create and return a JWT token",
     validate: { payload: UserCredentialsSpec, failAction: validationError },
     response: { schema: JwtAuth, failAction: validationError },
@@ -83,7 +83,6 @@ export const userApi = {
           password: request.payload.password,
           role: "user",
         };
-
         const user = await db.userStore.addUser(newUser);
 
         if (user) {
