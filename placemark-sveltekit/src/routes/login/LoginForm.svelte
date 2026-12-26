@@ -1,6 +1,5 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
-  import Message from "#lib/ui/Message.svelte";
+  import AuthForm from "#lib/ui/AuthForm.svelte";
   import UserCredentials from "#lib/ui/UserCredentials.svelte";
 
   let email = $state("");
@@ -8,19 +7,16 @@
   let message = $state("");
 
   async function login() {
-    const success = false;
-    if (success) {
-      goto("/donate");
+    if (email == "" || password == "") {
+      message = "Please enter an email address and password";
     } else {
       message = "Invalid Credentials";
     }
   }
 </script>
 
-<div class="box">
-  {#if message}
-    <Message {message} />
-  {/if}
-  <UserCredentials bind:email bind:password />
-  <button onclick={() => login()} class="button is-success is-fullwidth">Log In</button>
-</div>
+<AuthForm {message} submitLabel="Log In" onSubmit={login}>
+  {#snippet fields()}
+    <UserCredentials bind:email bind:password />
+  {/snippet}
+</AuthForm>

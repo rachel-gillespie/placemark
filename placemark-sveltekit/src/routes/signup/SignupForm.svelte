@@ -1,8 +1,7 @@
 <script lang="ts">
-  import { goto } from "$app/navigation";
-  import Message from "#lib/ui/Message.svelte";
-  import UserCredentials from "#lib/ui/UserCredentials.svelte";
+  import AuthForm from "#lib/ui/AuthForm.svelte";
   import UserDetails from "#lib/ui/UserDetails.svelte";
+  import UserCredentials from "#lib/ui/UserCredentials.svelte";
 
   let firstName = $state("");
   let lastName = $state("");
@@ -11,23 +10,23 @@
   let message = $state("");
 
   async function signup() {
-    const success = false;
-    if (success) {
-      goto("/donate");
+    if (firstName == "" || lastName == "" || email == "" || password == "") {
+      message = "Please enter a first name, last name, email address and password";
     } else {
       message = "Error Trying to sign up";
     }
   }
 </script>
 
-<div class="box">
-  {#if message}
-    <Message {message} />
-  {/if}
-  <UserDetails bind:firstName bind:lastName />
-  <UserCredentials bind:email bind:password />
-  <button onclick={() => signup()} class="button is-success is-fullwidth">Sign Up</button>
-  <p class="has-text-centered">
-    Already have an account? <a href="/login" data-cy="login-redirect">Login Here</a>
-  </p>
-</div>
+<AuthForm {message} submitLabel="Sign Up" onSubmit={signup}>
+  {#snippet fields()}
+    <UserDetails bind:firstName bind:lastName />
+    <UserCredentials bind:email bind:password />
+  {/snippet}
+
+  {#snippet footer()}
+    <p class="has-text-centered">
+      Already have an account? <a href="/login" data-cy="login-redirect">Login Here</a>
+    </p>
+  {/snippet}
+</AuthForm>
