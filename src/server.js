@@ -43,6 +43,12 @@ async function init() {
   const server = Hapi.server({
     port: 3000,
     host: "0.0.0.0",
+    routes: {
+      cors: {
+        origin: ["http://localhost:5173", "http://127.0.0.1:5173"],
+        additionalHeaders: ["Authorization", "Content-Type"],
+      },
+    },
   });
 
   await server.register(Vision);

@@ -18,7 +18,16 @@ export const userApi = {
           return Boom.unauthorized("Invalid password");
         }
         const token = createToken(user);
-        return h.response({ success: true, token: token }).code(201);
+        return h
+          .response({
+            success: true,
+            name: `${user.firstName} ${user.lastName}`,
+            email: user.email,
+            role: user.role,
+            _id: user._id,
+            token,
+          })
+          .code(201);
       } catch (err) {
         return Boom.serverUnavailable("Database Error");
       }
