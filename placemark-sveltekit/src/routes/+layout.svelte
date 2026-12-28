@@ -1,15 +1,11 @@
 <script lang="ts">
+  import { page } from "$app/state";
+  import Heading from "#lib/ui/Heading.svelte";
+
   let { children } = $props();
 </script>
 
 <div class="container">
-  <div class="tabs notification is-primary">
-    <ul>
-      <li><a href="/">Start</a></li>
-      <li><a href="/login">Login</a></li>
-      <li><a href="/signup">Signup</a></li>
-      <li><a href="/about">About</a></li>
-    </ul>
-  </div>
+  <Heading title={page.data.title ?? ""} />
   {@render children()}
 </div>
