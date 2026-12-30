@@ -51,8 +51,8 @@ export const placemarkApi = {
     handler: async function (request, h) {
       try {
         const userid = request.auth.credentials._id;
-        const userPlacemark = await db.placemarkStore.getUserPlacemark(userid);
-        return userPlacemark;
+        const userPlacemarks = await db.placemarkStore.getUserPlacemarks(userid);
+        return userPlacemarks;
       } catch (err) {
         return Boom.serverUnavailable("Database Error");
       }
@@ -73,7 +73,7 @@ export const placemarkApi = {
         const userid = request.auth.credentials._id;
         const newPlacemark = await db.placemarkStore.addPlacemark({
           ...placemark,
-          userid
+          userid,
         });
         if (newPlacemark) {
           return h.response(newPlacemark).code(201);
