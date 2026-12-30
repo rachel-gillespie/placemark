@@ -23,6 +23,16 @@
       loggedInUser.token = session.token;
       loggedInUser._id = session._id;
       loggedInUser.role = session.role;
+      localStorage.setItem(
+        "placemark-user",
+        JSON.stringify({
+          email: loggedInUser.email,
+          name: loggedInUser.name,
+          token: loggedInUser.token,
+          _id: loggedInUser._id,
+          role: loggedInUser.role
+        })
+      );
       goto("/dashboard");
     } else {
       email = "";

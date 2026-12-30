@@ -1,5 +1,31 @@
 import axios from "axios";
 import type { Session, User, Placemark, Category, Bird } from "#lib/types/placemark-types.ts";
+import { browser } from "$app/env";
+import { goto } from "$app/navigation";
+import { loggedInUser } from "#lib/runes.svelte.js";
+
+function handleUnauthorized(error: unknown): boolean {
+  if (!browser || !axios.isAxiosError(error) || error.response?.status !== 401) {
+    return false;
+  }
+
+  const hadSession = Boolean(loggedInUser.token);
+
+  loggedInUser.email = "";
+  loggedInUser.name = "";
+  loggedInUser.token = "";
+  loggedInUser._id = "";
+  loggedInUser.role = "user";
+
+  localStorage.removeItem("placemark-user");
+  delete axios.defaults.headers.common["Authorization"];
+
+  if (hadSession) {
+    void goto("/");
+  }
+
+  return true;
+}
 
 export const placemarkService = {
   baseUrl: "http://localhost:3000",
@@ -47,23 +73,9 @@ export const placemarkService = {
       });
       return response.data;
     } catch (error) {
-      console.log(error);
+      if (handleUnauthorized(error)) return [];
+      console.error("Could not add placemark", error);
       return null;
-    }
-  },
-
-  async getPlacemarks(token: string): Promise<Placemark[]> {
-    try {
-      axios.defaults.headers.common["Authorization"] = "Bearer " + token;
-      const response = await axios.get(`${this.baseUrl}/api/placemarks`, {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      });
-      return response.data;
-    } catch (error) {
-      console.log(error);
-      return [];
     }
   },
 
@@ -74,7 +86,8 @@ export const placemarkService = {
       });
       return response.data;
     } catch (error) {
-      console.error("Could not load your placemarks", error);
+      if (handleUnauthorized(error)) return [];
+      console.error("Could not get user placemarks", error);
       return [];
     }
   },
@@ -89,7 +102,8 @@ export const placemarkService = {
       });
       return response.data;
     } catch (error) {
-      console.log(error);
+      if (handleUnauthorized(error)) return [];
+      console.error("Could not load categories", error);
       return [];
     }
   },
@@ -104,7 +118,8 @@ export const placemarkService = {
       });
       return response.data;
     } catch (error) {
-      console.log(error);
+      if (handleUnauthorized(error)) return [];
+      console.error("Could not load birds", error);
       return [];
     }
   }

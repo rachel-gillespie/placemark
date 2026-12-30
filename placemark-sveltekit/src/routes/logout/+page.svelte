@@ -9,6 +9,7 @@
     loggedInUser.token = "";
     loggedInUser._id = "";
     loggedInUser.role = "user";
+    localStorage.removeItem("placemark-user");
     void goto("/");
   });
 </script>
