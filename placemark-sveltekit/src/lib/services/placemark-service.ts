@@ -67,6 +67,18 @@ export const placemarkService = {
     }
   },
 
+  async getUserPlacemarks(token: string): Promise<Placemark[]> {
+    try {
+      const response = await axios.get(`${this.baseUrl}/api/placemarks/user`, {
+        headers: { Authorization: `Bearer ${token}` }
+      });
+      return response.data;
+    } catch (error) {
+      console.error("Could not load your placemarks", error);
+      return [];
+    }
+  },
+
   async getCategories(token: string): Promise<Category[]> {
     try {
       axios.defaults.headers.common["Authorization"] = "Bearer " + token;
