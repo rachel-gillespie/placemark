@@ -11,6 +11,7 @@
         <div class="column is-6 is-offset-1">
           <h2 class="subtitle is-4 mt-2">An app for Birdwatchers</h2>
           <p class="has-text-centered">
+            <a class="button is-medium is-info" href="/about">About</a>
             <a class="button is-medium is-success" href="/signup">
               <span class="icon"><i class="fas fa-plus"></i></span><span>Sign Up</span>
             </a>

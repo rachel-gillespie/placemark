@@ -13,7 +13,6 @@
     <div id="navbarMenu" class="navbar-menu">
       <div class="navbar-end">
         <a class="navbar-item" href="/placemark"> Placemarks </a>
-        <a class="navbar-item" href="/bird"> Birds </a>
         <a class="navbar-item" href="/logout"> Logout [{loggedInUser.name}]</a>
       </div>
     </div>
