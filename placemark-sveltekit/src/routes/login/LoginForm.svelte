@@ -1,5 +1,4 @@
 <script lang="ts">
-  import { loggedInUser } from "#lib/runes.svelte.ts";
   import { placemarkService } from "#lib/services/placemark-service.ts";
   import AuthForm from "#lib/ui/AuthForm.svelte";
   import UserCredentials from "#lib/ui/UserCredentials.svelte";
@@ -14,26 +13,9 @@
       message = "Please enter an email address and password";
       return;
     }
-
     const session = await placemarkService.login(email, password);
-
     if (session) {
-      loggedInUser.email = session.email;
-      loggedInUser.name = session.name;
-      loggedInUser.token = session.token;
-      loggedInUser._id = session._id;
-      loggedInUser.role = session.role;
-      localStorage.setItem(
-        "placemark-user",
-        JSON.stringify({
-          email: loggedInUser.email,
-          name: loggedInUser.name,
-          token: loggedInUser.token,
-          _id: loggedInUser._id,
-          role: loggedInUser.role
-        })
-      );
-      goto("/dashboard");
+      void goto("/dashboard");
     } else {
       email = "";
       password = "";

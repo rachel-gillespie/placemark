@@ -2,7 +2,12 @@ import axios from "axios";
 import type { Session, User, Placemark, Category, Bird } from "#lib/types/placemark-types.ts";
 import { browser } from "$app/env";
 import { goto } from "$app/navigation";
-import { loggedInUser } from "#lib/runes.svelte.js";
+import {
+  loggedInUser,
+  currentUserPlacemarks,
+  currentCategories,
+  currentBirds
+} from "#lib/runes.svelte.js";
 
 function handleUnauthorized(error: unknown): boolean {
   if (!browser || !axios.isAxiosError(error) || error.response?.status !== 401) {
@@ -30,6 +35,14 @@ function handleUnauthorized(error: unknown): boolean {
 export const placemarkService = {
   baseUrl: "http://localhost:3000",
 
+  async refreshDashboardInfo(): Promise<void> {
+    if (!loggedInUser.token) return;
+
+    currentUserPlacemarks.placemarks = await this.getUserPlacemarks(loggedInUser.token);
+    currentCategories.categories = await this.getCategories(loggedInUser.token);
+    currentBirds.birds = await this.getBirds(loggedInUser.token);
+  },
+
   async signup(user: User): Promise<boolean> {
     try {
       const response = await axios.post(`${this.baseUrl}/api/users`, user);
@@ -46,17 +59,33 @@ export const placemarkService = {
         email,
         password
       });
-
       if (response.data.success) {
-        return {
+        axios.defaults.headers.common["Authorization"] = "Bearer " + response.data.token;
+        const session: Session = {
           name: response.data.name,
-          email,
+          email: response.data.email,
           role: response.data.role,
-          _id: response.data._id,
-          token: response.data.token
+          token: response.data.token,
+          _id: response.data._id
         };
+        loggedInUser.email = email;
+        loggedInUser.name = session.name;
+        loggedInUser.token = session.token;
+        loggedInUser._id = session._id;
+        loggedInUser.role = session.role;
+        localStorage.setItem(
+          "placemark-user",
+          JSON.stringify({
+            email: loggedInUser.email,
+            name: loggedInUser.name,
+            token: loggedInUser.token,
+            _id: loggedInUser._id,
+            role: loggedInUser.role
+          })
+        );
+        await this.refreshDashboardInfo();
+        return session;
       }
-
       return null;
     } catch (error) {
       console.log(error);
@@ -71,9 +100,10 @@ export const placemarkService = {
           Authorization: `Bearer ${token}`
         }
       });
+      await this.refreshDashboardInfo();
       return response.data;
     } catch (error) {
-      if (handleUnauthorized(error)) return [];
+      if (handleUnauthorized(error)) return null;
       console.error("Could not add placemark", error);
       return null;
     }
