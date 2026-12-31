@@ -1,28 +1,23 @@
 <script lang="ts">
   import { onMount } from "svelte";
-  import { placemarkService } from "#lib/services/placemark-service.js";
-  import { loggedInUser } from "#lib/runes.svelte.js";
-  import type { Placemark, Category, Bird } from "#lib/types/placemark-types.js";
+  import {
+    currentBirds,
+    currentCategories,
+    currentUserPlacemarks,
+    loggedInUser
+  } from "#lib/runes.svelte.js";
   import { goto } from "$app/navigation";
 
-  let placemarks = $state<Placemark[]>([]);
-  let categories = $state<Category[]>([]);
-  let birds = $state<Bird[]>([]);
+  let placemarks = $derived(currentUserPlacemarks.placemarks);
+  let categories = $derived(currentCategories.categories);
+  let birds = $derived(currentBirds.birds);
 
   onMount(() => {
     if (!loggedInUser.token) {
       void goto("/login");
       return;
     }
-
-    void loadDashboard();
   });
-
-  async function loadDashboard() {
-    placemarks = await placemarkService.getUserPlacemarks(loggedInUser.token);
-    categories = await placemarkService.getCategories(loggedInUser.token);
-    birds = await placemarkService.getBirds(loggedInUser.token);
-  }
 
   const cards = $derived([
     { label: "Placemarks", count: placemarks.length },

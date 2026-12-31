@@ -9,6 +9,15 @@ import {
   currentBirds
 } from "#lib/runes.svelte.js";
 
+interface AuthenticateResponse {
+  success: boolean;
+  name: string;
+  email: string;
+  role: "user" | "admin";
+  token: string;
+  _id: string;
+}
+
 function handleUnauthorized(error: unknown): boolean {
   if (!browser || !axios.isAxiosError(error) || error.response?.status !== 401) {
     return false;
@@ -55,10 +64,10 @@ export const placemarkService = {
 
   async login(email: string, password: string): Promise<Session | null> {
     try {
-      const response = await axios.post(`${this.baseUrl}/api/users/authenticate`, {
-        email,
-        password
-      });
+      const response = await axios.post<AuthenticateResponse>(
+        `${this.baseUrl}/api/users/authenticate`,
+        { email, password }
+      );
       if (response.data.success) {
         axios.defaults.headers.common["Authorization"] = "Bearer " + response.data.token;
         const session: Session = {
@@ -95,7 +104,7 @@ export const placemarkService = {
 
   async addPlacemark(placemark: Placemark, token: string): Promise<Placemark | null> {
     try {
-      const response = await axios.post(`${this.baseUrl}/api/placemarks`, placemark, {
+      const response = await axios.post<Placemark>(`${this.baseUrl}/api/placemarks`, placemark, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -111,7 +120,7 @@ export const placemarkService = {
 
   async getUserPlacemarks(token: string): Promise<Placemark[]> {
     try {
-      const response = await axios.get(`${this.baseUrl}/api/placemarks/user`, {
+      const response = await axios.get<Placemark[]>(`${this.baseUrl}/api/placemarks/user`, {
         headers: { Authorization: `Bearer ${token}` }
       });
       return response.data;
@@ -125,7 +134,7 @@ export const placemarkService = {
   async getCategories(token: string): Promise<Category[]> {
     try {
       axios.defaults.headers.common["Authorization"] = "Bearer " + token;
-      const response = await axios.get(`${this.baseUrl}/api/categories`, {
+      const response = await axios.get<Category[]>(`${this.baseUrl}/api/categories`, {
         headers: {
           Authorization: `Bearer ${token}`
         }
@@ -141,7 +150,7 @@ export const placemarkService = {
   async getBirds(token: string): Promise<Bird[]> {
     try {
       axios.defaults.headers.common["Authorization"] = "Bearer " + token;
-      const response = await axios.get(`${this.baseUrl}/api/birds`, {
+      const response = await axios.get<Bird[]>(`${this.baseUrl}/api/birds`, {
         headers: {
           Authorization: `Bearer ${token}`
         }

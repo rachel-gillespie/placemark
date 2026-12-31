@@ -27,7 +27,7 @@
 
     if (success) {
       loggedInUser.email = email;
-      goto("/login");
+      void goto("/login");
     } else {
       message = "Error trying to sign up";
     }

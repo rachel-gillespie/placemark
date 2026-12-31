@@ -1,9 +1,7 @@
 <script lang="ts">
-  import { loggedInUser } from "#lib/runes.svelte.js";
+  import { currentCategories, loggedInUser } from "#lib/runes.svelte.js";
   import { placemarkService } from "#lib/services/placemark-service.js";
-  import type { Category, Placemark } from "#lib/types/placemark-types.js";
-
-  let { categoryList = [] }: { categoryList: Category[] } = $props();
+  import type { Placemark } from "#lib/types/placemark-types.js";
 
   let name = $state("");
   let desc = $state("");
@@ -49,7 +47,7 @@
   <div class="select">
     <select bind:value={categoryid} id="category">
       <option value="">Select a category</option>
-      {#each categoryList as category (category._id)}
+      {#each currentCategories.categories as category (category._id)}
         <option value={category._id}>{category.title}</option>
       {/each}
     </select>
