@@ -18,6 +18,23 @@ interface AuthenticateResponse {
   _id: string;
 }
 
+function isSession(value: unknown): value is Session {
+  return (
+    typeof value === "object" &&
+    value !== null &&
+    "email" in value &&
+    typeof value.email === "string" &&
+    "name" in value &&
+    typeof value.name === "string" &&
+    "token" in value &&
+    typeof value.token === "string" &&
+    "_id" in value &&
+    typeof value._id === "string" &&
+    "role" in value &&
+    (value.role === "user" || value.role === "admin")
+  );
+}
+
 function handleUnauthorized(error: unknown): boolean {
   if (!browser || !axios.isAxiosError(error) || error.response?.status !== 401) {
     return false;
@@ -52,6 +69,24 @@ export const placemarkService = {
     currentBirds.birds = await this.getBirds(loggedInUser.token);
   },
 
+  async refreshPlacemarkList(): Promise<void> {
+    if (!loggedInUser.token) return;
+
+    currentUserPlacemarks.placemarks = await this.getUserPlacemarks(loggedInUser.token);
+  },
+
+  async refreshCategoryList(): Promise<void> {
+    if (!loggedInUser.token) return;
+
+    currentCategories.categories = await this.getCategories(loggedInUser.token);
+  },
+
+  async refreshBirdList(): Promise<void> {
+    if (!loggedInUser.token) return;
+
+    currentBirds.birds = await this.getBirds(loggedInUser.token);
+  },
+
   async signup(user: User): Promise<boolean> {
     try {
       const response = await axios.post(`${this.baseUrl}/api/users`, user);
@@ -77,21 +112,7 @@ export const placemarkService = {
           token: response.data.token,
           _id: response.data._id
         };
-        loggedInUser.email = email;
-        loggedInUser.name = session.name;
-        loggedInUser.token = session.token;
-        loggedInUser._id = session._id;
-        loggedInUser.role = session.role;
-        localStorage.setItem(
-          "placemark-user",
-          JSON.stringify({
-            email: loggedInUser.email,
-            name: loggedInUser.name,
-            token: loggedInUser.token,
-            _id: loggedInUser._id,
-            role: loggedInUser.role
-          })
-        );
+        this.saveSession(session);
         await this.refreshDashboardInfo();
         return session;
       }
@@ -109,7 +130,7 @@ export const placemarkService = {
           Authorization: `Bearer ${token}`
         }
       });
-      await this.refreshDashboardInfo();
+      await this.refreshPlacemarkList();
       return response.data;
     } catch (error) {
       if (handleUnauthorized(error)) return null;
@@ -161,5 +182,57 @@ export const placemarkService = {
       console.error("Could not load birds", error);
       return [];
     }
+  },
+
+  saveSession(session: Session): void {
+    loggedInUser.email = session.email;
+    loggedInUser.name = session.name;
+    loggedInUser.token = session.token;
+    loggedInUser._id = session._id;
+    loggedInUser.role = session.role;
+
+    localStorage.setItem("placemark-user", JSON.stringify(session));
+  },
+
+  async restoreSession() {
+    const savedLoggedInUser = localStorage.getItem("placemark-user");
+
+    if (savedLoggedInUser) {
+      try {
+        const session: unknown = JSON.parse(savedLoggedInUser);
+
+        if (isSession(session)) {
+          loggedInUser.email = session.email;
+          loggedInUser.name = session.name;
+          loggedInUser.token = session.token;
+          loggedInUser._id = session._id;
+          loggedInUser.role = session.role;
+        } else {
+          console.error("Stored session has an invalid shape");
+          localStorage.removeItem("placemark-user");
+        }
+      } catch (error) {
+        if (!(error instanceof SyntaxError)) throw error;
+
+        console.error("Stored session is not valid JSON", error);
+        localStorage.removeItem("placemark-user");
+      }
+    }
+    await this.refreshDashboardInfo();
+  },
+
+  clearSession(): void {
+    currentUserPlacemarks.placemarks = [];
+    currentCategories.categories = [];
+    currentBirds.birds = [];
+
+    loggedInUser.email = "";
+    loggedInUser.name = "";
+    loggedInUser.token = "";
+    loggedInUser._id = "";
+    loggedInUser.role = "user";
+
+    localStorage.removeItem("placemark-user");
+    delete axios.defaults.headers.common["Authorization"];
   }
 };

@@ -1,6 +1,6 @@
 <script lang="ts">
-  import { onMount } from "svelte";
   import {
+    sessionStatus,
     currentBirds,
     currentCategories,
     currentUserPlacemarks,
@@ -12,10 +12,9 @@
   let categories = $derived(currentCategories.categories);
   let birds = $derived(currentBirds.birds);
 
-  onMount(() => {
-    if (!loggedInUser.token) {
+  $effect(() => {
+    if (sessionStatus.restored && !loggedInUser.token) {
       void goto("/login");
-      return;
     }
   });
 

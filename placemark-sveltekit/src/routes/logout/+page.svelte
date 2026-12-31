@@ -1,15 +1,10 @@
 <script lang="ts">
   import { goto } from "$app/navigation";
-  import { loggedInUser } from "#lib/runes.svelte.js";
   import { onMount } from "svelte";
+  import { placemarkService } from "#lib/services/placemark-service.js";
 
   onMount(() => {
-    loggedInUser.email = "";
-    loggedInUser.name = "";
-    loggedInUser.token = "";
-    loggedInUser._id = "";
-    loggedInUser.role = "user";
-    localStorage.removeItem("placemark-user");
+    placemarkService.clearSession();
     void goto("/");
   });
 </script>

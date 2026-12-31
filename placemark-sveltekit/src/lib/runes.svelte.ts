@@ -17,3 +17,4 @@ export const loggedInUser = $state<Session>({
   _id: "",
   role: "user"
 });
+export const sessionStatus = $state({ restored: false });
