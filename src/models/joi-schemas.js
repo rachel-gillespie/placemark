@@ -4,26 +4,28 @@ export const IdSpec = Joi.alternatives().try(Joi.string(), Joi.object()).descrip
 
 export const UserCredentialsSpec = Joi.object()
   .keys({
-    email: Joi.string().email().example("homer@simpson.com").required(),
-    password: Joi.string().example("secret").required(),
+    email: Joi.string().trim().lowercase().email().required(),
+    password: Joi.string().required(),
   })
   .label("UserCredentials");
 
 export const UserSpec = UserCredentialsSpec.keys({
-  firstName: Joi.string().example("Homer").required(),
-  lastName: Joi.string().example("Simpson").required(),
+  firstName: Joi.string().trim().min(1).required(),
+  lastName: Joi.string().trim().min(1).required(),
 }).label("UserDetails");
 
-export const UserDetailsSpec = UserSpec.keys({
-  role: Joi.string().valid("user", "admin").required(),
-});
+export const PublicUserSpec = Joi.object()
+  .keys({
+    firstName: Joi.string().required(),
+    lastName: Joi.string().required(),
+    email: Joi.string().email().required(),
+    role: Joi.string().valid("user", "admin").required(),
+    _id: IdSpec.required(),
+    __v: Joi.number(),
+  })
+  .label("PublicUser");
 
-export const UserSpecPlus = UserDetailsSpec.keys({
-  _id: IdSpec,
-  __v: Joi.number(),
-}).label("UserDetailsPlus");
-
-export const UserArray = Joi.array().items(UserSpecPlus).label("UserArray");
+export const PublicUserArray = Joi.array().items(PublicUserSpec).label("PublicUserArray");
 
 export const UserSettingsSpec = Joi.object()
   .keys({
@@ -34,14 +36,14 @@ export const UserSettingsSpec = Joi.object()
   })
   .label("UserSettings");
 
-  export const JwtAuth = Joi.object()
+export const JwtAuth = Joi.object()
   .keys({
     success: Joi.boolean().required(),
     name: Joi.string().required(),
     email: Joi.string().email().required(),
     role: Joi.string().valid("user", "admin").required(),
     _id: IdSpec.required(),
-    token: Joi.string().required()
+    token: Joi.string().required(),
   })
   .label("JwtAuth");
 

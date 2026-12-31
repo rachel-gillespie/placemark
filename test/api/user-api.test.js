@@ -23,23 +23,42 @@ suite("User API tests", () => {
 
   test("create a user", async () => {
     const newUser = await placemarkService.createUser(maggie);
-    assertSubset(maggie, newUser);
+    assertSubset(
+      {
+        firstName: maggie.firstName,
+        lastName: maggie.lastName,
+        email: maggie.email,
+      },
+      newUser
+    );
     assert.isDefined(newUser._id);
+    assert.notProperty(newUser, "password");
+    assert.notProperty(newUser, "passwordHash");
   });
 
   test("delete all users", async () => {
     let returnedUsers = await placemarkService.getAllUsers();
+    returnedUsers.forEach((user) => {
+      assert.notProperty(user, "password");
+      assert.notProperty(user, "passwordHash");
+    });
     assert.equal(returnedUsers.length, 4);
     await placemarkService.deleteAllUsers();
     await placemarkService.createUser(maggie);
     await placemarkService.authenticate(maggieCredentials);
     returnedUsers = await placemarkService.getAllUsers();
+    returnedUsers.forEach((user) => {
+      assert.notProperty(user, "password");
+      assert.notProperty(user, "passwordHash");
+    });
     assert.equal(returnedUsers.length, 1);
   });
 
   test("get a user", async () => {
     const returnedUser = await placemarkService.getUser(users[0]._id);
     assert.deepEqual(users[0], returnedUser);
+    assert.notProperty(returnedUser, "password");
+    assert.notProperty(returnedUser, "passwordHash");
   });
 
   test("get a user - bad id", async () => {

@@ -1,9 +1,20 @@
 import Boom from "@hapi/boom";
 import { db } from "../models/db.js";
-import { UserCredentialsSpec, UserSpec, UserSpecPlus, IdSpec, UserArray, JwtAuth } from "../models/joi-schemas.js";
+import { UserCredentialsSpec, UserSpec, PublicUserSpec, IdSpec, PublicUserArray, JwtAuth } from "../models/joi-schemas.js";
 import { validationError } from "./logger.js";
 import { createToken } from "./jwt-utils.js";
 import { requireAdmin } from "./authorizaton.js";
+
+function toPublicUser(user) {
+  return {
+    firstName: user.firstName,
+    lastName: user.lastName,
+    email: user.email,
+    role: user.role,
+    _id: user._id,
+    ...(user.__v !== undefined && { __v: user.__v }),
+  };
+}
 
 export const userApi = {
   authenticate: {
@@ -47,7 +58,7 @@ export const userApi = {
     handler: async function (request, h) {
       try {
         const users = await db.userStore.getAllUsers();
-        return users;
+        return users.map(toPublicUser);
       } catch (err) {
         return Boom.serverUnavailable("Database Error");
       }
@@ -55,7 +66,7 @@ export const userApi = {
     tags: ["api"],
     description: "Get all users",
     notes: "Returns details of all users",
-    response: { schema: UserArray, failAction: validationError },
+    response: { schema: PublicUserArray, failAction: validationError },
   },
 
   findOne: {
@@ -69,7 +80,7 @@ export const userApi = {
         if (!user) {
           return Boom.notFound("No User with this id");
         }
-        return user;
+        return toPublicUser(user);
       } catch (err) {
         return Boom.serverUnavailable("No User with this id");
       }
@@ -78,7 +89,7 @@ export const userApi = {
     description: "Get a specific user",
     notes: "Returns user details",
     validate: { params: { id: IdSpec }, failAction: validationError },
-    response: { schema: UserSpecPlus, failAction: validationError },
+    response: { schema: PublicUserSpec, failAction: validationError },
   },
 
   create: {
@@ -95,7 +106,7 @@ export const userApi = {
         const user = await db.userStore.addUser(newUser);
 
         if (user) {
-          return h.response(user).code(201);
+          return h.response(toPublicUser(user)).code(201);
         }
 
         return Boom.badImplementation("error creating user");
@@ -107,7 +118,7 @@ export const userApi = {
     description: "Create a User",
     notes: "Returns the newly created user",
     validate: { payload: UserSpec, failAction: validationError },
-    response: { schema: UserSpecPlus, failAction: validationError },
+    response: { schema: PublicUserSpec, failAction: validationError },
   },
 
   deleteOne: {
