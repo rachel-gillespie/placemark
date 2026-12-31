@@ -177,4 +177,27 @@ suite("User API tests", () => {
       assert.equal(error.response.status, 500);
     }
   });
+
+  test("authenticates with the correct password", async () => {
+    const session = await placemarkService.authenticate(maggieCredentials);
+
+    assert.isTrue(session.success);
+    assert.equal(session.email, maggie.email);
+    assert.isString(session.token);
+  });
+
+  test("rejects an incorrect password", async () => {
+    let error;
+    try {
+      await placemarkService.authenticate({
+        ...maggieCredentials,
+        password: "incorrect",
+      });
+    } catch (err) {
+      error = err;
+    }
+
+    assert.exists(error);
+    assert.equal(error.response.status, 401);
+  });
 });

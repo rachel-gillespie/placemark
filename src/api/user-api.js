@@ -3,7 +3,7 @@ import { db } from "../models/db.js";
 import { UserCredentialsSpec, UserSpec, PublicUserSpec, IdSpec, PublicUserArray, JwtAuth } from "../models/joi-schemas.js";
 import { validationError } from "./logger.js";
 import { createToken } from "./jwt-utils.js";
-import { requireAdmin } from "./authorizaton.js";
+import { hashPassword, verifyPassword } from "../utils/password.js";
 
 function toPublicUser(user) {
   return {
@@ -25,7 +25,7 @@ export const userApi = {
         if (!user) {
           return Boom.unauthorized("User not found");
         }
-        if (user.password !== request.payload.password) {
+        if (!(await verifyPassword(request.payload.password, user.password))) {
           return Boom.unauthorized("Invalid password");
         }
         const token = createToken(user);
@@ -100,7 +100,7 @@ export const userApi = {
           firstName: request.payload.firstName,
           lastName: request.payload.lastName,
           email: request.payload.email,
-          password: request.payload.password,
+          password: await hashPassword(request.payload.password),
           role: "user",
         };
         const user = await db.userStore.addUser(newUser);
