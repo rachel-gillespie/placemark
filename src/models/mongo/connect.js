@@ -2,13 +2,32 @@ import * as dotenv from "dotenv";
 import Mongoose from "mongoose";
 import * as mongooseSeeder from "mais-mongoose-seeder";
 import { seedData } from "./seed-data.js";
+import { hashPassword } from "../../utils/password.js";
 
 const seedLib = mongooseSeeder.default;
 
 async function seed() {
   const seeder = seedLib(Mongoose);
-  const dbData = await seeder.seed(seedData, { dropDatabase: false, dropCollections: true });
-  console.log(dbData);
+  const hashedSeedData = structuredClone(seedData);
+  const hashedUserEntries = await Promise.all(
+    Object.entries(hashedSeedData.users).map(async ([name, user]) => {
+      if (name === "_model") {
+        return [name, user];
+      }
+
+      return [
+        name,
+        {
+          ...user,
+          password: await hashPassword(user.password),
+        },
+      ];
+    })
+  );
+  hashedSeedData.users = Object.fromEntries(hashedUserEntries);
+
+  await seeder.seed(hashedSeedData, { dropDatabase: false, dropCollections: true });
+  console.log("Mongo seed completed");
 }
 
 export function connectMongo() {

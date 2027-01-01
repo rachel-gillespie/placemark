@@ -1,5 +1,6 @@
 import { db } from "../models/db.js";
 import { UserSpec, UserCredentialsSpec, UserSettingsSpec } from "../models/joi-schemas.js";
+import { hashPassword, verifyPassword } from "../utils/password.js";
 
 export const accountsController = {
   index: {
@@ -24,7 +25,10 @@ export const accountsController = {
       },
     },
     handler: async function (request, h) {
-      const user = request.payload;
+      const user = {
+        ...request.payload,
+        password: await hashPassword(request.payload.password),
+      };
       await db.userStore.addUser(user);
       return h.redirect("/");
     },
@@ -47,7 +51,7 @@ export const accountsController = {
     handler: async function (request, h) {
       const { email, password } = request.payload;
       const user = await db.userStore.getUserByEmail(email);
-      if (!user || user.password !== password) {
+      if (!user || !(await verifyPassword(password, user.password))) {
         return h.redirect("/");
       }
       request.cookieAuth.set({ id: user._id });
@@ -96,7 +100,7 @@ export const accountsController = {
         email: request.payload.email,
       };
       if (request.payload.password) {
-        updatedUser.password = request.payload.password;
+        updatedUser.password = await hashPassword(request.payload.password);
       }
       await db.userStore.updateUser(loggedInUser, updatedUser);
       return h.redirect("/settings");
